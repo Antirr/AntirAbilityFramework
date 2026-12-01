@@ -18,3 +18,6 @@ An item interaction that casts the secondary move of the ability in slot 2 of th
 `src/main/java/me/antir/abilityframework/builtin/` holds the modules. `ability`, `ability3` and `ability7` are successive iterations of the ability runtime.
 
 Source only. It needs a Hytale server and its modding API to build.
+
+## AI use
+The architecture, requirements and design decisions are mine. Much of the implementation was written with AI assistance (Claude) under my direction.
