@@ -1,0 +1,19 @@
+{
+  "$Comment": "A permanent platform: the Never case. /ability spawn Test_Platform drops a stone disc under you and that is the end of the framework's involvement — no ledger is captured, the component goes DONE the moment it finishes writing, and /ability despawn will NOT take it back up. Break it by hand like any other block.",
+
+  "$Comment_Cost": "Never is not just 'the same thing without the undo' — it is dramatically cheaper. A structure that restores reads every position before writing it and keeps a row for each; this one only writes. That difference is most of the cost of a large build, which is why a terraform should say so rather than being a temporary structure nobody ever collapses.",
+
+  "$Comment_Owner": "Keep — a terraformed platform outlives whoever made it.",
+  "OnOwnerEnd": "Keep",
+
+  "Params": { "Radius": 5 },
+
+  "Structure": {
+    "Figures": [
+      { "Disk": { "Radius": "@Radius", "YOffset": -1, "Depth": 1,
+                  "Block": "Rock_Stone_Cobble", "Replace": "All" } }
+    ],
+    "BuildSeconds": 0.5,
+    "Restore": "Never"
+  }
+}

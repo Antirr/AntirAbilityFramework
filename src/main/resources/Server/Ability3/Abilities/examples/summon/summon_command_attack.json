@@ -1,0 +1,14 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Command"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 40 },
+      "Actions": [ { "Type": "CommandSummon", "Mode": "Attack" } ]
+    }
+  ]
+}

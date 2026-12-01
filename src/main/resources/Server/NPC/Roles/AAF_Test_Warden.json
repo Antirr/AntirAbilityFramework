@@ -1,0 +1,16 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_AAF_Example_Fighter",
+
+  "$Comment": "THE OUTLIVES-THE-CAST TEST. The warden raises a dome and then fights differently because the dome is standing — which is the only way to check that ConstructActive and InsideArea are reading the world rather than the caster's memory of it. Its stance switch (SetAbilityState) hangs off the same reads, so a warden inside its own ward hits with the Heavy slam and one caught outside falls back to Quick.\n\nTankier and slower than the other two on purpose: a warden that dies before its twenty-second dome expires tests nothing.",
+
+  "Modify": {
+    "NameTranslationKey": "server.npcRoles.AAF_Test_Warden.name",
+    "MaxHealth": 140,
+    "MaxWalkSpeed": 7,
+    "ViewRange": 24,
+    "KitAbilities": [ "ai_ward", "ai_slam:3", "ai_bolt" ],
+    "KitLevel": 1,
+    "_CombatConfig": "CAE_AAF_Warden"
+  }
+}

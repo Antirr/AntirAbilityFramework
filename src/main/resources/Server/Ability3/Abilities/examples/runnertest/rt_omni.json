@@ -1,0 +1,84 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Omni",
+  "Description": "Runner test: everything in one ability. Sneak+Primary = Empower (6s buff lane that rebinds Primary/Secondary, cancellable early). Sneak+Secondary toggles the mode flag; in mode, Primary becomes the CHARGEABLE BigBolt. Secondary = Beam (3s channel). Bolt stays the plain fallback and fires beside channels.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Moves": {
+    "Empower": {
+      "Slot": "Primary",
+      "Variants": ["Sneaking"],
+      "Cooldown": { "Seconds": 4.0 },
+      "Execute": [
+        { "Type": "Channel", "Lane": "RtBuff", "Band": "Channel", "Duration": 6.0, "IntervalSeconds": 1.0,
+          "Binds": { "Primary": "EmpBolt", "Secondary": "CancelBuff" },
+          "OnStart": [
+            { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable", "Target": "Caster", "Volume": 0.8 },
+            { "Type": "SpawnParticle", "Particle": "Potion_Stamina_Burst", "Target": "Caster", "YOffset": 1.0, "Color": "gold" },
+            { "Type": "Notify", "Text": "EMPOWERED 6s: Primary=EmpBolt, Secondary=CancelBuff" }
+          ],
+          "OnEnd": [ { "Type": "Notify", "Text": "Empower ended - slots restored" } ] }
+      ]
+    },
+    "Bolt": {
+      "Slot": "Primary",
+      "Cooldown": { "Seconds": 0.3 },
+      "Execute": [ { "Type": "Notify", "Text": "bolt (fires even while Beam channels - one-shots take no lane)" } ]
+    },
+    "BigBolt": {
+      "Cooldown": { "Seconds": 0.6 },
+      "Execute": [
+        { "Type": "Chargeable", "MinSeconds": 0.25, "MaxSeconds": 1.5 },
+        { "Type": "Notify", "Text": "BIG BOLT (hold-charged; quick taps report not-charged)" }
+      ]
+    },
+    "ModeShift": {
+      "Slot": "Secondary",
+      "Variants": ["Sneaking"],
+      "Cooldown": { "Seconds": 0.4 },
+      "Execute": [
+        { "Type": "If",
+          "If": { "Type": "HasFlag", "Flag": "RtOmniMode" },
+          "Then": [
+            { "Type": "ForEachTarget", "Query": { "Type": "Self" },
+              "Actions": [ { "Type": "SetFlag", "Flag": "RtOmniMode" } ] },
+            { "Type": "ResetMoveSlot", "Slot": "Primary" },
+            { "Type": "Notify", "Text": "Mode: NORMAL (Primary=Bolt)" }
+          ],
+          "Else": [
+            { "Type": "ForEachTarget", "Query": { "Type": "Self" },
+              "Actions": [ { "Type": "SetFlag", "Flag": "RtOmniMode", "Value": true } ] },
+            { "Type": "SetMoveSlot", "Slot": "Primary", "Move": "BigBolt" },
+            { "Type": "Notify", "Text": "Mode: EMPOWERED (Primary=BigBolt, chargeable)" }
+          ] }
+      ]
+    },
+    "Beam": {
+      "Slot": "Secondary",
+      "Cooldown": { "Seconds": 2.0 },
+      "Execute": [
+        { "Type": "Channeled",
+          "Duration": 3.0,
+          "IntervalSeconds": 0.5,
+          "OnStart": [
+            { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Caster" },
+            { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Caster", "YOffset": 1.0, "Color": "cyan" },
+            { "Type": "Notify", "Text": "Beam channeling 3s (damage interrupts; Primary bolts fire beside it)" }
+          ],
+          "OnTick": [ { "Type": "Notify", "Text": "beam tick" } ],
+          "OnEnd": [ { "Type": "Notify", "Text": "beam end (runs on complete AND interrupt)" } ] },
+        { "Type": "Notify", "Text": "Beam payload (only on a completed channel)" }
+      ]
+    },
+    "EmpBolt": {
+      "Cooldown": { "Seconds": 0.25 },
+      "Execute": [ { "Type": "Notify", "Text": "empowered bolt!" } ]
+    },
+    "CancelBuff": {
+      "Cooldown": { "Seconds": 0.2 },
+      "Execute": [
+        { "Type": "StopRunners", "Lanes": ["RtBuff"] },
+        { "Type": "Notify", "Text": "Buff cancelled early (binds dropped with the runner)" }
+      ]
+    }
+  }
+}

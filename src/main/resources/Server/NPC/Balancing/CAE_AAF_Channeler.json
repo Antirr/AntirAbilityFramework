@@ -1,0 +1,112 @@
+{
+  "$Comment": "The gen-4 channeler brain: everything it starts, something else has to end. Two pairs — Beam/StopBeam and HoldSlam/ReleaseSlam — and each pair is one decision split across two options, because the moment to stop is not knowable at the moment to start.",
+
+  "$WhyEachPairNeedsItsGuard": "Both starters carry a condition whose only job is 'not if I am already doing this':\n\n  · Beam has an AbilityActivity read inverted with TrueValue 0 / FalseValue 1. Without it the evaluator re-presses the beam every time it re-scores, restarting the channel from its first pulse forever — the NPC stands in a permanent wind-up, the damage tick never comes round, and nothing logs an error.\n\n  · HoldSlam relies on AbilityReady, which answers false while NpcAbilities.isBusy (a cast is parked) unless WhileCasting is set. The framework has no busy gate of its own; that default exists because a brain that stomps its own wind-up looks like it never commits to anything.",
+
+  "$OfSelf": "Of: Self on every activity read, spelled out rather than left to the default. AbilityActivity defaults to reading the TARGET — the opposite of the ability3 sensor it replaces — and that inversion silently turns 'am I beaming' into 'is the player beaming', which is false forever and therefore never stops anything.",
+
+  "Type": "CombatActionEvaluator",
+  "TargetMemoryDuration": 10,
+  "CombatActionEvaluator": {
+    "RunConditions": [
+      {
+        "Type": "TimeSinceLastUsed",
+        "Curve": { "ResponseCurve": "Linear", "XRange": [0, 3] }
+      }
+    ],
+    "MinRunUtility": 0.5,
+    "MinActionUtility": 0.05,
+    "AvailableActions": {
+      "SelectTarget": {
+        "Type": "SelectBasicAttackTarget",
+        "Description": "Select a target",
+        "Conditions": [
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 15] }
+          }
+        ]
+      },
+      "Beam": {
+        "Type": "CastAbility",
+        "Description": "Open-ended channel: sustains until StopBeam decides otherwise",
+        "Target": "Hostile",
+        "Ability": "ai_beam",
+        "Hold": true,
+        "WeightCoefficient": 1.5,
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_beam" },
+          {
+            "Type": "AbilityActivity",
+            "Of": "Self",
+            "Ability": "ai_beam",
+            "TrueValue": 0,
+            "FalseValue": 1
+          },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 8] }
+          }
+        ]
+      },
+      "StopBeam": {
+        "$Comment": "Cancel: false, Interrupt on. StopAbility has two halves because a cast stops two ways — cancel abandons a HELD press so a charge aborts instead of firing, interrupt ends a RUNNING cast with its teardown. A channel is running, so this is the interrupt half, and ai_beam's Finally block is what puts the aura out.",
+        "$Phase": "Phase matches the Tag authored on ai_beam's channel entry. Phases are tags, not kinds: there is nothing to enumerate and no AbilityChanneling to ask about, so a brain that wants 'only once the burn has actually started' names the string the ability wrote.",
+        "Type": "StopAbility",
+        "Description": "Break off the beam once the target has escaped its reach",
+        "Target": "Hostile",
+        "Ability": "ai_beam",
+        "Cancel": false,
+        "WeightCoefficient": 2.0,
+        "Conditions": [
+          { "Type": "AbilityActivity", "Of": "Self", "Ability": "ai_beam", "Phase": "Beam" },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleLogistic", "XRange": [5, 14] }
+          }
+        ]
+      },
+      "HoldSlam": {
+        "$Comment": "A held press is ALWAYS fire-and-forget, whatever Target says — something else has to be free to decide when to let go, and that something is ReleaseSlam below. So the channeler keeps backing away and re-scoring while the ladder climbs underneath it, which is the whole difference from the caster's timed wind-up.",
+        "$MaxCharge": "The safety cap, not the plan. ai_slam's Hang holds the press at the top rather than firing it, so without a cap a hold whose release never scores well enough sits there forever; 3s is one step past the ladder's 2.4s top.",
+        "Type": "CastAbility",
+        "Description": "Held charge: winds up open-endedly, ReleaseSlam (or the 3s cap) lets it rip",
+        "Target": "Self",
+        "Ability": "ai_slam",
+        "Hold": true,
+        "MaxChargeSeconds": 3.0,
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_slam" },
+          { "Type": "TimeSinceLastUsed", "Curve": { "Type": "Switch", "SwitchPoint": 12 } }
+        ]
+      },
+      "ReleaseSlam": {
+        "$Comment": "MinHeldSeconds 1.5 puts the release between ai_slam's second and third step, so a slam let go on this condition alone lands at $Charge == 2. It is the same number the caster spends two seconds on — reached by waiting for the target instead of by the clock.",
+        "Type": "ReleaseAbility",
+        "Description": "Release the held slam once at least 1.5s of charge has built up and the target is close",
+        "Target": "Hostile",
+        "Ability": "ai_slam",
+        "WeightCoefficient": 2.0,
+        "Conditions": [
+          { "Type": "AbilityCharging", "Ability": "ai_slam", "MinHeldSeconds": 1.5 },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 6] }
+          }
+        ]
+      }
+    },
+    "ActionSets": {
+      "Default": {
+        "BasicAttacks": {
+          "Attacks": ["Root_NPC_Goblin_Scrapper_Club_Attack"],
+          "Randomise": false,
+          "MaxRange": 2.5,
+          "Timeout": 0.5,
+          "CooldownRange": [2.0, 3.0]
+        },
+        "Actions": ["SelectTarget", "Beam", "StopBeam", "HoldSlam", "ReleaseSlam"]
+      }
+    }
+  }
+}

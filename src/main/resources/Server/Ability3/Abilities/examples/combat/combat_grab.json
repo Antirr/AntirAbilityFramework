@@ -1,0 +1,87 @@
+{
+  "$Comment": "Grab-only ability (rt_grab stripped of its Jab/Guard). Cast from the Combat item's Use button via CastMove {Slot:Use, Ability:combat_grab}. Everything (anim, sound, grip channel, self-select) lives INSIDE the single ForEachTarget so NOTHING happens on a miss (a second gating ray causes phantom-success misses — telekinesis lesson). On a hit it SelectAbility's ITSELF so the loadout's Primary/Secondary now resolve to this ability's Throw/Hold; throwing or releasing runs SelectAbility combat_combo to hand the bar back. The caster-side 'Grip' channel is the grip state: it powers the Channeling:Grip variant that turns Use into GrabRelease while held, and its OnEnd is the safety revert. Throw/Hold are per-move gated.",
+  "Type": "Ability",
+  "DisplayName": "Combat Grab",
+  "Description": "USE grabs the entity under your crosshair. While gripping: Primary throws it, Secondary squeezes it, USE releases.",
+  "MaxLevel": 5,
+  "Abstract": true,
+  "Tags": { "Ability": ["Grab", "Combat"] },
+  "Moves": {
+    "GrabRelease": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Use", "Variants": ["Channeling:Grip"] } ],
+      "Cooldown": { "Seconds": 0.2 },
+      "OnExecute": [
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "ReleaseGrip" },
+        { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+        { "Type": "SelectAbility", "Ability": "combat_combo" },
+        { "Type": "Notify", "Text": "Released" }
+      ]
+    },
+    "Grab": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Use" } ],
+      "Cooldown": { "Seconds": 0.4 },
+      "OnExecute": [
+        { "Type":  "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 }, "Consume": true },
+        { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Ray", "Distance": 6.0, "HitRadius": 0.6 },
+          "Actions": [
+            { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+            { "Type": "Grip" },
+            { "Type": "ApplyEffect", "Effect": "AAF_Grabbed", "Target": "Targets", "DurationSeconds": 12 },
+            { "Type": "Channel", "Lane": "Grip", "Band": "ActiveState", "Duration": 0, "IntervalSeconds": 1.0,
+              "Interruptible": false,
+              "OnEnd": [
+                { "Type": "ReleaseGrip" },
+                { "Type": "SelectAbility", "Ability": "combat_combo" }
+              ] },
+            { "Type": "Channel", "On": "Target", "Lane": "Held", "Band": "ActiveState", "Duration": 0,
+              "IntervalSeconds": 0.05, "Interruptible": false,
+              "OnTick": [
+                { "Type": "HoldInFront", "Distance": 2.0, "HoldHeight": 1.3, "SideOffset": 0.6 },
+                { "Type": "Face", "Source": "Self", "Toward": "Caster" }
+              ],
+              "OnEnd": [
+                { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Self" }
+              ] },
+            { "Type": "SelectAbility", "Self": true },
+            { "Type": "Notify", "Target": "Targets", "Text": "You are GRABBED. Struggle or cast an escape." },
+            { "Type": "Notify", "Text": "Grabbed! Primary=Throw, Secondary=Squeeze, USE=Release" }
+          ],
+          "OnFail": [
+            { "Type": "Notify", "Text": "Nothing in reach" }
+          ] }
+      ]
+    },
+    "Throw": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Primary" } ],
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+        { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+        { "Type": "ThrowEntity", "Speed": 22, "LaunchUp": 6, "Gravity": 7, "Damage": 6,
+          "Back": 1.0, "Side": 0.7, "StartHeight": 1.4, "MaxSeconds": 5 },
+        { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+        { "Type": "SelectAbility", "Ability": "combat_combo" },
+        { "Type": "Notify", "Text": "Thrown!" }
+      ]
+    },
+    "Hold": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Secondary" } ],
+      "Unlock": [ { "Type": "AbilityLevel", "Ability": "combat_grab", "AtLeast": 2 } ],
+      "Cooldown": { "Seconds": 0.4 },
+      "OnExecute": [
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster", "Volume": 0.6 },
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Gripped", "ThrownOnly": false },
+          "Actions": [
+            { "Type": "DealDamage", "Base": "3 + level", "Cause": "Physical" },
+            { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets", "Volume": 0.7 }
+          ],
+          "OnFail": [ { "Type": "Notify", "Text": "Nothing held" } ] }
+      ]
+    }
+  }
+}

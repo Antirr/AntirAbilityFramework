@@ -1,0 +1,37 @@
+{
+  "$Comment": "A STACKING mod: the same file held several times over, worth more each time. Grant it with /ability augment mod_stacking_example --stacks=3, from an ability with { \"Augment\": { \"Source\": \"...\", \"Mod\": \"mod_stacking_example\", \"Add\": true } }, or from Java with AbilityApi.grantMod(..., stacks, seconds) / AbilityApi.stackMod(...). Everything a plain mod does still applies — this only adds the dial.",
+
+  "DisplayName": "Example Empowerment",
+  "Description": "Adds damage to every example ability, more of it the more of this is held.",
+
+  "Targets": { "All": [ "Example" ] },
+  "Priority": 10,
+
+  "$Comment_Stacking": "Max is the ceiling: stacks from every source ADD, and land on this. Numerals is how a count is written after the DisplayName — Roman (the default once Max is above 1) gives 'Example Empowerment III', Arabic gives 'Example Empowerment 3', None leaves the name alone. One stack never gets a numeral, whatever the setting.",
+  "Stacking": {
+    "Max": 5,
+    "Numerals": "Roman",
+
+    "$Comment_Values": "Each entry is a number the Patch below can name as %Bonus%. The default reading is a TOTAL — what the mod is worth at that many stacks — so a patch is written once and means the same thing at every count. First is what stack one contributes, Step how much more each further stack contributes than the one before, Factor a multiplier compounding per stack (below 1 for diminishing returns). So First 5, Step 1 gives shares of 5, 6, 7, 8, 9 and totals of 5, 11, 18, 26, 35. Other forms: a bare number is that much a stack; an array is the totals written out, its last entry extending past the end; 'Each': true asks for just this stack's share instead of the total; Min, Max and Round ('Nearest', 'Down', 'Up' or true) trim the result.",
+    "Values": {
+      "Bonus": { "First": 5, "Step": 1 },
+      "Reach": { "First": 1.5, "Factor": 0.5, "Round": "Down" }
+    }
+  },
+
+  "Patch": {
+    "$Comment_Tokens": "%Name% is replaced before the merge, because the stack count is already known by the time a variant compiles — so the compiler, the value layer and the runner all see an ordinary authored number and have never heard of a stack. A token standing alone becomes a NUMBER; one inside a longer string is spliced into the text, so it composes with the ordinary formula grammar. %Stacks% is the count itself and is always available, even with no Values block at all. A token naming nothing is a load error, not a silent zero.",
+
+    "$Comment_Params": "A patch REPLACES the key it names — the merge is the one 'Parent' inheritance uses and it has no way to say 'plus whatever was there'. So a mod retuning a param either restates it in full (Damage below assumes the ability's own base is 12, and goes stale if that base is retuned) or, far better, the ability leaves a hook: declare 'DamageBonus': 0 beside 'Damage': '@Base + @DamageBonus' in the ability file, and every mod that wants a piece of it patches only the hook. The second shape is the one to reach for whenever more than one mod might want the same number.",
+    "Params": {
+      "Damage": "12 + %Bonus%",
+      "DamageBonus": "%Bonus%",
+      "Range": "%Reach%"
+    },
+
+    "$Comment_Count": "%Stacks% is the count itself, and it reads anywhere a number does — including places a Modifier could never reach, like how many shots a Volley sends or how many rows a Query keeps.",
+    "Execute+": [
+      { "ApplyEffect": { "Effect": "Burning", "Seconds": "2 * %Stacks%", "Target": "Target" } }
+    ]
+  }
+}

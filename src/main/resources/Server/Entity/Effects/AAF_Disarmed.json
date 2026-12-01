@@ -1,0 +1,31 @@
+{
+  "$Comment": "Every input door shut — no swing, no block, no ability, no item use, no dodge. Movement is untouched; pair with AAF_Rooted to hold somebody still as well.",
+
+  "$Players_only": "AbilityEffects.Disabled is a client input lockout, and an NPC has no input to lock. This asset therefore does NOTHING to an NPC, and that is not a gap to be filled with a second asset — an NPC is stopped from acting on the server side instead, which the Stunned marker does: it places an AbilityBlockingComponent row that refuses every cast (players and NPCs alike, through the same gate), pauses the CombatActionEvaluator's current action and holds CombatSupport's attack pause down. Writing an NPC variant of this file would be writing a file that cannot work.",
+
+  "$The_list": "Every InteractionType a fighter presses. Deliberately NOT the whole enum: Pick, Pickup, Collision*, Projectile*, SwapTo/SwapFrom, Death, Held, Equipped and the rest are engine dispatch rather than intent, and shutting those turns a stun into a pile of broken invariants.",
+
+  "$Duration": "A fallback, not the answer — see AAF_Rooted.",
+
+  "Infinite": false,
+  "Duration": 1,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "Debuff": true,
+
+  "ApplicationEffects": {
+    "AbilityEffects": {
+      "Disabled": [
+        "Primary",
+        "Secondary",
+        "Ability1",
+        "Ability2",
+        "Ability3",
+        "Ability4",
+        "Use",
+        "Dodge",
+        "Wielding"
+      ]
+    }
+  }
+}

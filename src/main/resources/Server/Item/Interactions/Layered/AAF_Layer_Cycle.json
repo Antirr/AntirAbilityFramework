@@ -1,0 +1,9 @@
+{
+  "$Comment": "One scroll key for two layers. Pick alone steps the technique bars; held with the layer key it steps the utility bars instead, which is what makes a second utility bar reachable without a second scroll key.",
+  "Type": "CycleBar",
+  "Bars": [ "Techniques", "Techniques1" ],
+  "Chord": {
+    "Modifier": "Alt",
+    "Bars": [ "Utility", "Utility1" ]
+  }
+}

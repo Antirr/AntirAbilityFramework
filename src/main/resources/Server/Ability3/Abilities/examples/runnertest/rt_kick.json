@@ -1,0 +1,20 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Kick",
+  "Description": "Runner test melee: a flat shove - moderate damage and a moderate straight-ahead push (level, ignores your pitch). Marks what it hits.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 0.4 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 3.5, "HitRadius": 1.0 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "4 + level", "Cause": "Physical" },
+        { "Type": "MarkTarget", "DurationSeconds": 8 },
+        { "Type": "ApplyVelocity", "Forward": 5, "Space": "Horizontal", "FromCaster": true, "Target": "Targets" },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets" }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "Kick hit nothing." } ] }
+  ]
+}

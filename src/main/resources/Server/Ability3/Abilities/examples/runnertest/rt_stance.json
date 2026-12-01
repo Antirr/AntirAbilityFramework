@@ -1,0 +1,47 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Stance",
+  "Description": "Runner test: HOLD the focus Use to enter the stance (a held channel). Holding swaps Primary from Jab to Heavy; casting Heavy escalates Primary to Finisher WHILE still holding; releasing resets everything. Crouching makes Primary resolve to SneakJab via the variant bitset.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Execute": [
+    { "Type": "Channeled",
+      "Duration": 0,
+      "IntervalSeconds": 1.0,
+      "Interruptible": false,
+      "OnStart": [
+        { "Type": "PlayAnimation", "Animation": "Guard", "SendToSelf": true, "ClearOnFinish": false },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "SpawnParticle", "Particle": "Shield_Block", "Target": "Caster", "YOffset": 1.0, "Color": "gold" },
+        { "Type": "SetMoveSlot", "Slot": "Primary", "Move": "Heavy" },
+        { "Type": "Notify", "Text": "Stance held: Primary=Heavy (cast it to escalate)" }
+      ],
+      "OnEnd": [
+        { "Type": "ResetMoveBar" },
+        { "Type": "Notify", "Text": "Stance released: Primary back to Jab" }
+      ] }
+  ],
+  "Moves": {
+    "SneakJab": {
+      "Slot": "Primary",
+      "Variants": ["Sneaking"],
+      "Cooldown": { "Seconds": 0.3 },
+      "Execute": [ { "Type": "Notify", "Text": "sneak jab (variant bit steered this)" } ]
+    },
+    "Jab": {
+      "Slot": "Primary",
+      "Cooldown": { "Seconds": 0.3 },
+      "Execute": [ { "Type": "Notify", "Text": "jab" } ]
+    },
+    "Heavy": {
+      "Cooldown": { "Seconds": 0.5 },
+      "Execute": [
+        { "Type": "Notify", "Text": "HEAVY - Primary now = Finisher while you keep holding" },
+        { "Type": "SetMoveSlot", "Slot": "Primary", "Move": "Finisher" }
+      ]
+    },
+    "Finisher": {
+      "Cooldown": { "Seconds": 0.8 },
+      "Execute": [ { "Type": "Notify", "Text": "FINISHER!" } ]
+    }
+  }
+}

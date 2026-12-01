@@ -1,0 +1,58 @@
+$Common = "../../Common.ui";
+$Style = "Styles.ui";
+
+// Window shell for the framework's own config editor, opened by /aafconfig.
+//
+// The same shape as any game container: a titled frame, a header row carrying the page title and the
+// file being edited, then an empty #ContentRegion the page appends its fragment into. A host that
+// embeds the config VIEWS in its own menu never loads this file; it brings its own shell and only the
+// element ids inside the content fragments have to agree.
+$Common.@PageOverlay {
+
+    $Common.@DecoratedContainer {
+        Anchor: (Width: 1400, Height: 820);
+
+        #Title {
+            Group {
+                $Common.@Title {
+                    @Text = "Framework Configuration";
+                }
+            }
+        }
+
+        #Content {
+            LayoutMode: Top;
+            Padding: (Full: 0);
+
+            Group #Header {
+                LayoutMode: Left;
+                Anchor: (Height: 48);
+                Padding: (Horizontal: 20, Top: 4, Bottom: 4);
+
+                Label #PageTitle {
+                    Anchor: (Height: 40);
+                    Style: (FontSize: 22, TextColor: #ffffff, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+                    Text: "Settings";
+                }
+
+                Group { FlexWeight: 1; }
+
+                Label #PageSubtitle {
+                    Anchor: (Height: 40, Width: 460);
+                    Style: (FontSize: 13, TextColor: #6e7da1, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true);
+                    Text: "";
+                }
+            }
+
+            $Style.@Divider {}
+
+            // Page content gets appended here.
+            Group #ContentRegion {
+                FlexWeight: 1;
+                LayoutMode: Top;
+            }
+        }
+    }
+}
+
+$Common.@BackButton {}

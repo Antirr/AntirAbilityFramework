@@ -1,0 +1,49 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.AAF_ForgeAnvil.name",
+    "Description": "server.items.AAF_ForgeAnvil.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Bench_Weapon.png",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Blocks/Benches/Anvil.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Weight": 1,
+        "Texture": "Blocks/Benches/Anvil_Texture.png"
+      }
+    ],
+    "VariantRotation": "NESW",
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks"
+      }
+    },
+    "Support": {
+      "Down": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "BlockParticleSetId": "Metal",
+    "ParticleColor": "#4b4b4b",
+    "BlockSoundSetId": "Metal",
+    "PhysicalMaterialId": "Metal",
+    "TextureComputedColor": "#585858"
+  },
+  "PlayerAnimationsId": "Block",
+  "Tags": {
+    "Type": [
+      "Bench"
+    ]
+  },
+  "MaxStack": 16,
+  "ItemLevel": 1,
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

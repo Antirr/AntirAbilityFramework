@@ -1,0 +1,11 @@
+{
+  "Type": "Ability",
+  "Parent": "Template_Summon",
+  "Cooldown": { "Seconds": 10.0, "Charges": 1 },
+  "Params": {
+    "Group": "summon_subdue",
+    "GroupCap": 1,
+    "SpawnDistance": 2.5,
+    "CaptureThreshold": 0.3
+  }
+}

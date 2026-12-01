@@ -1,0 +1,11 @@
+{
+  "Type": "Ability",
+  "DisplayName": "Water Walk Test",
+  "Description": "Grants WaterWalk to the caster for 15s: step onto water/lava and you float at the surface instead of sinking (per-tick upward velocity hold via KnockbackComponent, not block-swapping). Cast it, then walk into water. Tune Stiffness/Sink if it bobs or sits too low.",
+  "Tags": { "Ability": ["Test"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "WaterWalk", "Duration": 15 },
+    { "Type": "Notify", "Text": "Water Walk active 15s — walk onto water." }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 5,
+  "LifetimeSeconds": 5.0,
+  "Behaviors": [
+    { "Type": "Projectile", "Speed": 24.0, "Gravity": 2.0, "HitRadius": 0.4 }
+  ],
+  "OnHitEntity": [
+    { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": [2.0, 2.0, 2.5, 2.5, 3.0] },
+      "Actions": [
+        { "Type": "DealDamage", "Base": [12, 16, 20, 26, 32], "Cause": "Physical" },
+        { "Type": "Knockback", "Strength": 0.4, "Vertical": 0.2 },
+        { "Type": "SpawnParticle", "Particle": "Impact_Fire", "Target": "Targets", "FaceCaster": true, "YOffset": 1.0 },
+        { "Type": "CameraShake", "Effect": "Impact", "Target": "Targets" }
+      ]
+    }
+  ],
+  "OnHitBlock": [
+    { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" }
+  ],
+  "OnExpire": [
+    { "Type": "SpawnParticle", "Particle": "Impact_Explosion", "Target": "Self", "Scale": 0.7 },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Miss", "Target": "Self" }
+  ]
+}

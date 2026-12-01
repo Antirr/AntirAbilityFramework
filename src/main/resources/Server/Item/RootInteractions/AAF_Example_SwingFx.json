@@ -1,0 +1,4 @@
+{
+  "$Comment": "A root is what RunInteraction can name — an interaction on its own is a step, not something startable. This one wraps a single effects-only step, which is the whole shape an ability wants: the ability decides WHEN, the interaction decides what the client draws.",
+  "Interactions": [ "AAF_Example_SwingFx" ]
+}

@@ -1,0 +1,58 @@
+// Generic timing-minigame overlay (AntirAbilityFramework). A dark track holds a MOVING target band
+// (#MgZone, repositioned per round to that round's random centre) and a thin sweeping marker
+// (#MgIndicator, moved every tick to the sweep position). A prompt (#MgKey) shows which Ability key
+// the round demands, in that key's accent colour; #MgFeedback flashes Hit!/Miss! per press. Title +
+// round/hits status frame it. Track is 400 wide; band/marker anchors are pushed from MinigameHud
+// (TRACK_W must match the 400 below). No textures — all solid-colour Groups so it needs no shipped art.
+
+Group #MgHud {
+    Anchor: (Bottom: 120, Left: 0, Right: 0, Height: 128);
+    LayoutMode: MiddleCenter;
+
+    Group #MgHudInner {
+        Anchor: (Width: 460, Height: 128);
+        Background: #10131a(0.78);
+
+        Label #MgTitle {
+            Anchor: (Top: 8, Left: 12, Right: 12, Height: 20);
+            Style: (FontSize: 15, TextColor: #ffe79a, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+            Text: "Minigame";
+        }
+
+        Label #MgKey {
+            Anchor: (Top: 30, Left: 12, Right: 12, Height: 18);
+            Style: (FontSize: 13, TextColor: #7fd0ff, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+            Text: "Press Ability 1";
+        }
+
+        Group #MgTrack {
+            Anchor: (Top: 52, Left: 30, Width: 400, Height: 26);
+            Background: #2a2f38;
+
+            // Target band — Anchor (Left/Width) pushed per round by MinigameHud.band(center,half).
+            Group #MgZone {
+                Anchor: (Left: 168, Top: 0, Width: 64, Bottom: 0);
+                Background: #46c46a(0.55);
+                HitTestVisible: false;
+            }
+            // Sweeping marker — Anchor (Left) pushed every tick by MinigameHud.marker(value).
+            Group #MgIndicator {
+                Anchor: (Left: 0, Top: 0, Width: 4, Bottom: 0);
+                Background: #ffffff;
+                HitTestVisible: false;
+            }
+        }
+
+        Label #MgStatus {
+            Anchor: (Top: 82, Left: 12, Right: 12, Height: 18);
+            Style: (FontSize: 13, TextColor: #ffffff, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+            Text: "Round 1/10   Hits: 0";
+        }
+
+        Label #MgFeedback {
+            Anchor: (Top: 102, Left: 12, Right: 12, Height: 20);
+            Style: (FontSize: 15, TextColor: #79e0a0, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+            Text: "";
+        }
+    }
+}

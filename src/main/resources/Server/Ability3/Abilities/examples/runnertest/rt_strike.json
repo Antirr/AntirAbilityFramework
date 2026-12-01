@@ -1,0 +1,20 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Strike",
+  "Description": "Runner test melee: a quick light hit - small damage and a small forward nudge. Marks what it hits so rt_follow_hit can chase it.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 0.3 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster", "Volume": 0.7 },
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 3.5, "HitRadius": 1.0 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "3 + level", "Cause": "Physical" },
+        { "Type": "MarkTarget", "DurationSeconds": 8 },
+        { "Type": "ApplyVelocity", "Forward": 3, "Up": 0.5, "Space": "Look", "FromCaster": true, "Target": "Targets" },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets", "Volume": 0.7 }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "Strike hit nothing." } ] }
+  ]
+}

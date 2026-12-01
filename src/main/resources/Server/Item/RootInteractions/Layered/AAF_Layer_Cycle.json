@@ -1,0 +1,16 @@
+{
+  "$Comment": "The scroll key, one per layer. Must work while a slot key or the layer key is still down.",
+  "$Rules": "All four sets EMPTY on purpose. The engine default (InteractionTypeUtils.DEFAULT_INTERACTION_BLOCKED_BY) has Primary/Secondary/Ability1-3/Use/Pick mutually blocking, which would make this kit feel gated on itself: you could not press a slot key while a Primary charge was running, you could not switch slots mid-hold, and the layer key — which exists to be held WHILE other keys are pressed — would block every one of them. The ability framework already owns the real pacing (per-move cooldowns, charge pools, gates), so the engine's input-level interlock is pure interference here.",
+  "$Cooldown": "Cooldown 0 is REQUIRED, not tidiness. An unauthored Cooldown makes InteractionManager.isOnCooldown fall back to InteractionTypeUtils.getDefaultCooldown = 0.35s per input, which is longer than the double-tap window — the second tap of a gesture would be swallowed before it ever reached the interaction, and every key in the kit would feel a third of a second behind the finger.",
+  "Interactions": [
+    "AAF_Layer_Cycle"
+  ],
+  "RequireNewClick": true,
+  "Cooldown": { "Cooldown": 0.0 },
+  "Rules": {
+    "BlockedBy": [],
+    "Blocking": [],
+    "InterruptedBy": [],
+    "Interrupting": []
+  }
+}

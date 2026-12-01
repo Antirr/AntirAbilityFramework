@@ -1,0 +1,55 @@
+{
+  "$Doc": "Combat-card sample. Hold Secondary to brace (slowed, shoving back what is in front). Primary: the follow-up strike. Primary while bracing: shield bash instead, which ends the brace and stuns (the more specific move wins).",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Shield_Bash.name",
+    "Description": "server.ability7.abilities.A7_Shield_Bash.description"
+  },
+  "Labels": ["Combat", "Combat.Shield"],
+  "MaxLevel": 5,
+  "Params": {
+    "BashDamage": [4, 5, 6, 7, 8],
+    "FollowDamage": [7, 8, 10, 11, 13],
+    "StunTime": "0.4 + 0.1 * Level"
+  },
+  "Moves": {
+    "Brace": {
+      "Input": "Secondary",
+      "Labels": ["Brace"],
+      "CancelOnOtherClick": true,
+      "Active": {
+        "Until": "Release",
+        "MoveSpeed": 0.4,
+        "Every": {
+          "0.5": [
+            { "Cost": { "Stamina": 0.5 } },
+            { "Select": { "Sphere": 3, "Cone": 120, "Filter": "Hostile" } },
+            { "Knockback": { "Strength": 3, "Up": 0.5 } }
+          ]
+        }
+      },
+      "Animation": { "Id": "Guard", "Set": "Shield" }
+    },
+    "Bash": {
+      "Input": "Primary",
+      "When": "Active(Brace)",
+      "Cooldown": 0.8,
+      "Cost": { "Stamina": 2 },
+      "Recover": 0.2,
+      "Animation": { "Id": "GuardBash", "Set": "Shield" },
+      "RunTime": 0.3,
+      "OnActivate": [
+        { "A7_CombatCard": { "Damage": "BashDamage",
+                             "Arc": 110, "Push": 8, "Lift": 3, "StunTime": "StunTime" } }
+      ]
+    },
+    "Bash_Followup": {
+      "Input": "Primary",
+      "Cooldown": 0.5,
+      "Animation": "SwingRight",
+      "RunTime": 0.3,
+      "OnActivate": [
+        { "A7_CombatCard": { "Sound": "SFX_T1_Impact_Blunt", "Damage": "FollowDamage", "Push": 5 } }
+      ]
+    }
+  }
+}

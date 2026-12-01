@@ -1,0 +1,33 @@
+{
+  "$Doc": "A held orb: follows the caster's look, pulls and hurts what is near, launches on the Launch event, bursts when it expires. Every and On at the top run in every state; Launched drops the pulse with null.",
+  "TranslationProperties": { "Name": "server.ability7.entities.A7_Orb.name" },
+  "Labels": ["Construct", "Orb"],
+  "Lifetime": "Life",
+  "Params": { "Damage": 4, "Radius": 3, "Life": 8 },
+  "Model": { "Asset": "Fireball", "Scale": "0.6 + 0.15 * Charge" },
+  "Every": {
+    "0.5": {
+      "Pulse": [
+        { "Select": { "Sphere": "Radius + 0.45 * Charge", "Filter": "Hostile", "Limit": 8 } },
+        { "Pull": { "Toward": "Self", "Time": 0.35 } },
+        { "Damage": { "Amount": "Damage + 2 * Charge", "Cause": "Physical" } }
+      ]
+    }
+  },
+  "On": {
+    "Launch": [ { "SetState": "Launched" } ]
+  },
+  "DefaultState": "Held",
+  "States": {
+    "Held": { "Motion": { "Follow": { "Distance": 3, "Height": 1.6, "Snap": 0.35 } } },
+    "Launched": {
+      "Motion": { "Travel": { "Speed": 22 } },
+      "OnEnter": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Impact" } ],
+      "Every": { "0.5": null }
+    }
+  },
+  "OnEnd": {
+    "Expired": { "Pop": [ { "A7_Burst": { "Radius": "Radius + Charge", "Amount": "Damage * 3" } } ] },
+    "Any": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Impact" } ]
+  }
+}

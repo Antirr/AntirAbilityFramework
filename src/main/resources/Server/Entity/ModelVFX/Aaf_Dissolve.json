@@ -1,0 +1,17 @@
+{
+  "$Comment": "Dissolve-out model shader used by the Aaf_Echo entity effect (afterimage clone + teleport/flash). SwitchTo Disappear fades the whole model away bottom-up with a glowing cyan edge + bloom. NOTE: engine key is the (mis-spelled) 'UseProgessiveHighlight'.",
+  "SwitchTo": "Disappear",
+  "EffectDirection": "BottomUp",
+  "AnimationDuration": 0.8,
+  "AnimationRange": { "X": 0.0, "Y": 1.0 },
+  "HighlightColor": "#8fe6ff",
+  "HighlightThickness": 4.0,
+  "UseBloomOnHighlight": true,
+  "UseProgessiveHighlight": true,
+  "NoiseScale": { "X": 30.0, "Y": 30.0 },
+  "NoiseScrollSpeed": { "X": 0.0, "Y": 1.5 },
+  "PostColor": "#8fe6ff",
+  "PostColorOpacity": 0.6,
+  "LoopOption": "PlayOnce",
+  "CurveType": "QuartOut"
+}

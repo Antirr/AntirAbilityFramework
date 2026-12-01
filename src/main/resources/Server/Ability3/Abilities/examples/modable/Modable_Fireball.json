@@ -1,0 +1,27 @@
+{
+  "Type": "SocketableAbility",
+  "DisplayName": "Modable Fireball",
+  "Description": "Socketable projectile (2 sockets). mod_split = two smaller, weaker orbs; mod_electric = lightning rider + spark VFX on the orbs; mod_radius = bigger orb and explosion.",
+  "Tags": {
+    "Ability": ["Projectile", "Fire", "Modable"]
+  },
+  "Sockets": 2,
+  "Params": {
+    "Count": [1],
+    "Damage": [14.0],
+    "Size": [1.0],
+    "Electric": [0.0]
+  },
+  "Cooldown": { "Seconds": 2.0 },
+  "OnExecute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 8 }, "Consume": true },
+    { "Type": "PlaySound", "Sound": "SFX_Staff_Flame_Fireball_Launch", "Target": "Caster" },
+    { "Type": "SpawnConstruct",
+      "Construct": "Modable_Fireball_Orb",
+      "Count": "@Count", "SpreadDegrees": 14,
+      "Scale": "@Size", "LifetimeSeconds": 5.0,
+      "Group": "modable_fireball",
+      "Capture": { "Damage": "@Damage", "Size": "@Size", "Electric": "@Electric" }
+    }
+  ]
+}

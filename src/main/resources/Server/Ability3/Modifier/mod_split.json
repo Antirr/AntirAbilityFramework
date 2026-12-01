@@ -1,0 +1,10 @@
+{
+  "Type": "Modifier",
+  "$Comment": "Socket-only demo modifier (no Target = never auto-applies; reach it via /aaf mod slot). Speaks the shared param vocabulary: any ability authoring Count/Damage/Size responds — Modable_Fireball turns one orb into two smaller, weaker ones; Modable_Strike swings twice at half damage.",
+  "Target": {},
+  "Modify": [
+    { "Param": "Count", "Mult": 2.0 },
+    { "Param": "Damage", "Mult": 0.5 },
+    { "Param": "Size", "Mult": 0.75 }
+  ]
+}

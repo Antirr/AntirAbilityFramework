@@ -1,0 +1,55 @@
+{
+  "$Comment": "An item that AUGMENTS the abilities its holder already has, rather than granting new ones. The 'Augments' extension grants gen-4 ability MODS for exactly as long as the item is held or worn, and revokes them the moment it is put away — the same ModGrant rows a talent, a shrine or '/ability augment' would place, under sources spelled 'item:<slot>:<mod>'. Compare 'AbilityHolder' (ability3), which hands over abilities the wielder does not have; an item may carry both and neither knows about the other.",
+
+  "TranslationProperties": {
+    "Name": "server.items.AAF_AugmentBand.name",
+    "Description": "server.items.AAF_AugmentBand.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Weapon_Sword_Iron.png",
+  "Model": "Items/Weapons/Sword/Iron.blockymodel",
+  "Texture": "Items/Weapons/Sword/Iron_Texture.png",
+  "PlayerAnimationsId": "Sword",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "Reticle": "DefaultMelee",
+  "Quality": "Rare",
+  "Weapon": {},
+
+  "Extensions": {
+    "Augments": {
+      "$Comment_Where": "Held, Worn or Any (the default). 'Worn' means any equipment slot: the engine's four armour slots, plus any container a host project registered through WornItems (ArcaneContent registers its eight arcane slots there). An item the engine will only ever let you hold and an item it will only ever let you wear both work under 'Any' — the field is for the item that can be in either place and should only count in one.",
+      "Where": "Any",
+
+      "Grants": [
+        {
+          "$Comment": "Naming a mod file. This is what a mod several items share should be — the file is the one place its body lives, and each item just says it holds it.",
+          "Mod": "mod_example",
+          "$Comment_Stacks": "How many stacks this ONE item is worth. Stacks from every source add and the mod file's own Stacking.Max caps the sum, so two augmenting items stack rather than one of them winning. A mod with no Stacking block has a ceiling of one, and this is then simply ignored.",
+          "Stacks": 1
+        },
+        {
+          "$Comment": "Declaring the mod INLINE. 'Define' is the whole body an Ability/Mods file would have held — same Targets/Priority/Stacking/Patch keys, same compiler, same diagnostics — and it is registered at load under the 'Mod' id above, so '/ability mods' lists it like any other. Drop the 'Mod' line and it registers under 'item:AAF_AugmentBand#1' instead. A file of the same id always wins. NOTE: an inline body belongs to the item TYPE — writing one onto a single STACK's metadata is refused, because registering a mod recompiles every ability in the game.",
+          "Mod": "AAF_Band_Keen_Edge",
+          "Define": {
+            "DisplayName": "Keen Edge",
+            "Description": "Every example ability lands a little harder.",
+            "Targets": { "All": [ "Example" ] },
+            "Priority": 20,
+            "Stacking": {
+              "Max": 3,
+              "Values": { "Bonus": { "First": 2, "Step": 1 } }
+            },
+            "Patch": {
+              "$Comment": "The merge REPLACES the key it names, so a mod retuning a number either restates it in full or — better — the ability leaves a hook ('\"Damage\": \"@Base + @DamageBonus\"' with '\"DamageBonus\": 0') and every mod patches only the hook.",
+              "Params": { "DamageBonus": "%Bonus%" }
+            }
+          },
+          "Stacks": 1
+        }
+      ]
+    }
+  }
+}

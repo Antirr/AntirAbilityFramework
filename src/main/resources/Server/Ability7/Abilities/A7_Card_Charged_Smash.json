@@ -1,0 +1,25 @@
+{
+  "$Doc": "Combat card (heavy): Charged Smash. A wound-up overhead that drops on everything in a wide arc. Reads Charge, carried over from the deck move: held through the whole windup (Charge 2) it hits harder and stuns. See A7_Card_Jab for what a card is.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Card_Charged_Smash.name",
+    "Description": "server.ability7.abilities.A7_Card_Charged_Smash.description"
+  },
+  "Labels": ["Card", "Card.Heavy"],
+  "MaxLevel": 5,
+  "Progression": { "Experience": { "Dealt": "Hit.Amount * 0.5" }, "Notify": { "Learned": false } },
+  "Params": { "Damage": [8, 10, 12, 14, 16] },
+  "Moves": {
+    "Play": {
+      "Animation": { "Id": "SwingDownCharged", "Set": "Mace" },
+      "Sound": "SFX_Mace_T1_Swing_Charged",
+      "CameraEffect": "Mace_Bash",
+      "MoveSpeed": 0.6,
+      "RunTime": 0.5,
+      "Active": {
+        "Duration": 0.2,
+        "At": { "0.15": [ { "A7_CombatCard": { "Sound": "", "HitSound": "SFX_Mace_T1_Impact", "Particle": "Impact_Unarmed", "Reach": 3.5, "Arc": 70, "MaxHits": 4, "Damage": "Damage * (Charge >= 2 ? 1.6 : 1)", "Push": "Charge >= 2 ? 7 : 4", "Lift": "Charge >= 2 ? 4 : 2", "StunTime": "Charge >= 2 ? 0.6 : 0" } } ] }
+      },
+      "Recover": 0.3
+    }
+  }
+}

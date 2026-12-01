@@ -1,0 +1,66 @@
+$Common = "../../Common.ui";
+$Style = "Styles.ui";
+
+// A structural config key (a map, or a list of objects) edited as raw JSON. The same #Row* ids as
+// Row.ui so the view addresses both fragments the same way: only the input differs, and the row is
+// tall enough that a multi-line value is readable instead of a single scrolling line.
+Group {
+    Anchor: (Horizontal: 0, Height: 230);
+
+    Group #RowCard {
+        Anchor: (Left: 0, Top: 0, Right: 0, Height: 222);
+        Background: #0d1723;
+
+        Group #RowAccent {
+            Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 3);
+            Background: #00000000;
+        }
+
+        Label #RowName {
+            Anchor: (Left: 16, Top: 10, Width: 250, Height: 20);
+            Style: (FontSize: 13, TextColor: #ffffff, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+            Text: "";
+        }
+
+        Label #RowStatus {
+            Anchor: (Left: 272, Top: 12, Width: 92, Height: 16);
+            Style: $Style.@BadgeStyle;
+            Text: "";
+        }
+
+        Label #RowType {
+            Anchor: (Left: 16, Top: 30, Width: 348, Height: 14);
+            Style: $Style.@TypeStyle;
+            Text: "";
+        }
+
+        Label #RowDoc {
+            Anchor: (Left: 16, Top: 50, Width: 340, Bottom: 48);
+            Style: (FontSize: 11, TextColor: #7d8ea8, HorizontalAlignment: Start, VerticalAlignment: Start, Wrap: true);
+            Text: "";
+        }
+
+        TextButton #RowReset {
+            Anchor: (Left: 16, Bottom: 12, Width: 78, Height: 28);
+            Style: $Style.@GhostBtnStyle;
+            Text: "Reset";
+        }
+
+        MultilineTextField #RowInput {
+            Anchor: (Left: 372, Top: 12, Right: 16, Bottom: 12);
+            Style: (FontSize: 12, TextColor: #ffffff);
+            PlaceholderText: "default";
+            PlaceholderStyle: (TextColor: #4b576c, FontSize: 12);
+            Background: #131d2a;
+            Padding: (Full: 10);
+            ScrollbarStyle: $Common.@DefaultScrollbarStyle;
+        }
+
+        // Never shown on a JSON row; present only so the view can address both fragments with the
+        // same selector set instead of branching on which template it stamped.
+        DropdownBox #RowDrop { Anchor: (Left: 372, Top: 12, Right: 16, Height: 28); Style: (...$Common.@DefaultDropdownBoxStyle, EntriesInViewport: $Style.@DropdownEntriesInViewport); Visible: false; }
+        TextButton #RowToggle { Anchor: (Left: 372, Top: 12, Width: 130, Height: 28); Style: $Style.@ToggleStyle; Visible: false; }
+    }
+
+    Group { Anchor: (Height: 8); }
+}

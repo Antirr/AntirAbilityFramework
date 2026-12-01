@@ -1,0 +1,18 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Test", "Npc"]},
+  "Cooldown": { "Seconds": 3.0 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+    { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 0.6 },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self", "Volume": 0.7 },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 6.0 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": 4.0, "Cause": "Physical" },
+        { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Targets", "Scale": 0.5 }
+      ]
+    }
+  ]
+}

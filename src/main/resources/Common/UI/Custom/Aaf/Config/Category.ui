@@ -1,0 +1,17 @@
+// The wrapping grid the hub's tiles land in.
+//
+// Both anchors are PLACEHOLDERS: Java sizes the block and its grid from how many tiles are visible,
+// because a wrap grid inside a scrolling column has to be told how tall it is.
+//
+// There is no heading here any more. Tiles used to be grouped under the plugin that declared them,
+// and beside an area rail that names what you are looking at, a second caption naming which jar it
+// came out of was furniture. The rail is the heading.
+Group {
+    Anchor: (Horizontal: 0, Height: 160);
+    LayoutMode: Top;
+
+    Group #CatGrid {
+        Anchor: (Horizontal: 0, Height: 160);
+        LayoutMode: LeftCenterWrap;
+    }
+}

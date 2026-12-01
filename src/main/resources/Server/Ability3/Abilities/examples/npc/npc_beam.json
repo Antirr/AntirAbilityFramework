@@ -1,0 +1,27 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Test", "Npc"]},
+  "Cooldown": { "Seconds": 4.0 },
+  "Execute": [
+    {
+      "Type": "Channeled",
+      "Duration": 0,
+      "IntervalSeconds": 0.5,
+      "OnStart": [
+        { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 0.8 },
+        { "Type": "PlaySound", "Sound": "SFX_Effect_Burn_World", "Target": "Self", "Volume": 0.8 }
+      ],
+      "OnTick": [
+        { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 0.8 },
+        {
+          "Type": "ForEachTarget",
+          "Query": { "Type": "Sphere", "Radius": 5.0 },
+          "Actions": [
+            { "Type": "DealDamage", "Base": 2.0, "Cause": "Physical" },
+            { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Targets", "Scale": 0.4 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$Comment": "THE TAP — the smallest thing an NPC can cast, and the one every other file here is measured against. A CastAbility option with no ChargeSeconds and no Hold presses the button and lets go on the same tick, so nothing about a charge ladder, a park or a release is involved: the program runs start to finish inside the press. Spawn AAF_Test_Caster and watch it open with this.",
+
+  "$WhatItTests": "That the AI seam reaches a gen-4 cast at all. If a caster stands there with a full book and never fires, this is the file to check first, because it has the fewest ways to be wrong — no charge to mis-time, no channel to leave running, no construct to fail to place. The cooldown is the second half of the test: three seconds is long enough to SEE the evaluator wait, and AbilityReady goes false for exactly that long, so an NPC that fires every tick is telling you the readiness probe is not reaching the cooldown gate.",
+
+  "DisplayName": "Bolt",
+  "Description": "A flat cursed-energy burst around the caster. The NPC's opener.",
+
+  "Tags": { "Ability": [ "Example", "Npc" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 3 }
+  },
+
+  "Execute": [
+    { "$Comment": "No SendToSelf. That flag is for the CASTER's own first-person arms, and an NPC has no camera — everything an NPC does is somebody else's third person, so the default is the right one here and the opposite of what a player-facing file wants.",
+      "PlayAnimation": "Interact" },
+    { "PlaySound": { "Sound": "SFX_Fireball_Death", "Volume": 0.7 } },
+    { "SpawnParticle": { "Particle": "Fire_AoE", "Scale": 0.6, "At": { "Offset": { "Up": 1.2 } } } },
+
+    { "$Comment": "A sphere around the caster rather than a frustum down its look, because an NPC's aim is a motion controller turning toward a target and is only approximately where you think it is. A radius that does not care about facing makes 'did the cast run' and 'did the cast land' two separate questions, which is what you want while you are still answering the first one.",
+      "Query": { "Sphere": { "Radius": 6 } } },
+    { "ForEach": { "Take": "Entities", "Do": [
+        { "DealDamage": { "Amount": 4, "Cause": "Physical" } },
+        { "SpawnParticle": { "Particle": "Impact_Fire", "Target": "Target", "Scale": 0.5 } }
+      ] } }
+  ]
+}

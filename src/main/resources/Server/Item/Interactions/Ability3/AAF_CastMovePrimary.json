@@ -1,0 +1,6 @@
+{
+  "$Comment": "Primary move-bar button. No MaxChargeSeconds needed: a CastMove always enables holding, so the dispatched move's own Chargeable decides the charge window (and a non-charge move fires on press). MaxChargeSeconds is optional and only sets the client bar's visual ceiling.",
+  "Type": "CastMove",
+  "Slot": "Primary",
+  "DisplayProgress": true
+}

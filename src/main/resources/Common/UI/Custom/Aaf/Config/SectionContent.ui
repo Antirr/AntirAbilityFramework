@@ -1,0 +1,130 @@
+$Common = "../../Common.ui";
+$Style = "Styles.ui";
+
+// One config section's editor.
+//
+// Toolbar across the top (Back, filter box, status), the section's own documentation, an optional
+// strip of nested sections, the scrolling field list under a gold header, and the action bar at the
+// bottom.
+//
+// Nothing here is ever rebuilt by re-opening it: every action, a toggle, a save, a reset, a filter
+// keystroke, is answered with an incremental update, so the field list keeps its scroll position and
+// any half-typed box keeps its text.
+Group {
+    FlexWeight: 1;
+    LayoutMode: Top;
+    Padding: (Full: 18);
+
+    // ---- Toolbar ----
+    Group {
+        LayoutMode: Left;
+        Anchor: (Horizontal: 0, Height: 32);
+
+        TextButton #BackButton { Anchor: (Width: 150, Height: 30); Style: $Style.@SecondaryBtnStyle; Text: "< All sections"; }
+
+        Group { Anchor: (Width: 12); }
+
+        TextField #SearchField {
+            Anchor: (Width: 300, Height: 30);
+            Background: #131d2a;
+            Padding: (Horizontal: 10);
+            Style: $Style.@FieldStyle;
+            PlaceholderText: "Filter settings...";
+            PlaceholderStyle: $Style.@PlaceholderStyle;
+        }
+
+        Group { FlexWeight: 1; }
+
+        Label #StatusText {
+            Anchor: (Width: 560, Height: 30);
+            Style: (FontSize: 12, TextColor: #96a9be, HorizontalAlignment: End, VerticalAlignment: Center, Wrap: true);
+            Text: "";
+        }
+    }
+
+    Group { Anchor: (Height: 10); }
+    $Style.@Divider {}
+    Group { Anchor: (Height: 10); }
+
+    Label #SectionDoc {
+        Anchor: (Horizontal: 0, Height: 54);
+        Style: (FontSize: 12, TextColor: #96a9be, HorizontalAlignment: Start, VerticalAlignment: Start, Wrap: true);
+        Text: "";
+    }
+
+    // ---- Nested sections. Hidden unless this section has any; one scrolling ROW (never a wrap grid,
+    //      which would grow past the strip's height and spill over the fields below it). ----
+    Group #SubSectionRow {
+        Anchor: (Horizontal: 0, Height: 172);
+        LayoutMode: Top;
+        Visible: false;
+
+        Label #SubSectionsHeader {
+            Anchor: (Horizontal: 0, Height: 24);
+            Style: $Style.@SectionHeaderStyle;
+            Text: "Sub-sections";
+        }
+
+        Group #SubSectionScroll {
+            Anchor: (Horizontal: 0, Height: 148);
+            LayoutMode: LeftScrolling;
+            ScrollbarStyle: $Common.@DefaultScrollbarStyle;
+
+            Group #SubSectionList { LayoutMode: Left; }
+        }
+    }
+
+    // ---- Fields ----
+    Label #FieldsHeader {
+        Anchor: (Horizontal: 0, Height: 24);
+        Style: $Style.@SectionHeaderStyle;
+        Text: "Settings";
+    }
+
+    Group #FieldScroll {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $Common.@DefaultScrollbarStyle;
+
+        Group #FieldList { LayoutMode: Top; }
+    }
+
+    Label #FieldsEmpty {
+        Anchor: (Horizontal: 0, Height: 40);
+        Style: (FontSize: 13, TextColor: #6e7da1, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Text: "This section has no directly editable values.";
+        Visible: false;
+    }
+
+    // Shown under the list when a filter matches nothing, so an empty page always says why.
+    Label #FieldsNoMatch {
+        Anchor: (Horizontal: 0, Height: 40);
+        Style: (FontSize: 13, TextColor: #6e7da1, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Text: "";
+        Visible: false;
+    }
+
+    // ---- Action bar ----
+    Group { Anchor: (Height: 10); }
+    $Style.@Divider {}
+    Group { Anchor: (Height: 10); }
+
+    Group #ActionBar {
+        LayoutMode: Left;
+        Anchor: (Horizontal: 0, Height: 34);
+
+        Label #DirtyText {
+            Anchor: (Width: 460, Height: 32);
+            Style: (FontSize: 11, TextColor: #6e7da1, HorizontalAlignment: Start, VerticalAlignment: Center, Wrap: true);
+            Text: "";
+        }
+
+        Group { FlexWeight: 1; }
+
+        TextButton #DiscardButton { Anchor: (Width: 140, Height: 32); Style: $Style.@SecondaryBtnStyle; Text: "Discard edits"; }
+        Group { Anchor: (Width: 10); }
+        TextButton #DefaultsButton { Anchor: (Width: 180, Height: 32); Style: $Style.@SecondaryBtnStyle; Text: "Restore defaults"; }
+        Group { Anchor: (Width: 10); }
+        TextButton #SaveButton { Anchor: (Width: 150, Height: 32); Style: $Style.@PrimaryBtnStyle; Text: "Save"; }
+    }
+}

@@ -1,0 +1,32 @@
+{
+  "Type": "Ability",
+  "DisplayName": "Beam Clash (proto)",
+  "Description": "PROTOTYPE for projectile beam clashes. Fire an orb, turn around (or stand opposite another tester) and fire a second one head-on. Use = 100 power, Primary = 130 power (wins the push at +30%), Secondary = 300 power (>=2.5x: instantly deletes the weaker orb). Two equal orbs stall for 4s then detonate together. Same-owner clashing is enabled on the orb for solo testing; different casts only.",
+  "Tags": { "Ability": ["Prototype"] },
+  "Moves": {
+    "FireEqual": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Use" } ],
+      "Cooldown": { "Seconds": 0.4 },
+      "OnExecute": [
+        { "Type": "SpawnConstruct", "Construct": "clash_orb", "Group": "clash_proto", "Capture": { "Power": 100 } },
+        { "Type": "Notify", "Text": "Clash orb fired: power 100", "Target": "Caster" }
+      ]
+    },
+    "FireStrong": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Primary" } ],
+      "Cooldown": { "Seconds": 0.4 },
+      "OnExecute": [
+        { "Type": "SpawnConstruct", "Construct": "clash_orb", "Group": "clash_proto", "Capture": { "Power": 130 } },
+        { "Type": "Notify", "Text": "Clash orb fired: power 130 (pushes a 100)", "Target": "Caster" }
+      ]
+    },
+    "FireDominant": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Secondary" } ],
+      "Cooldown": { "Seconds": 0.4 },
+      "OnExecute": [
+        { "Type": "SpawnConstruct", "Construct": "clash_orb", "Group": "clash_proto", "Capture": { "Power": 300 } },
+        { "Type": "Notify", "Text": "Clash orb fired: power 300 (instantly deletes a 100)", "Target": "Caster" }
+      ]
+    }
+  }
+}

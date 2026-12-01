@@ -1,0 +1,11 @@
+{
+  "$Comment": "Mirror of Aaf_Echo that drives the Aaf_Reform ModelVFX (reverse dissolve / materialize). Applied to the caster after the flash teleport so the model reassembles at the destination.",
+  "Duration": 0.8,
+  "Infinite": false,
+  "Debuff": false,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "ApplicationEffects": {
+    "ModelVFXId": "Aaf_Reform"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$Comment": "Flash / blink ability — the /aaf vfx flash command lifted into a real ability. Plays the full dissolve-out (Aaf_Echo, 0.8s) on the caster, then after it finishes teleports forward along the look direction (Blink) and plays the dissolve in reverse (Aaf_Reform) so the model reassembles at the destination.",
+  "Type": "Ability",
+  "Tags": {"Ability": ["Utility", "Mobility"]},
+  "Cooldown": { "Seconds": 6.0 },
+  "OnExecute": [
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Self", "Volume": 0.7 },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Self" },
+      "Actions": [
+        { "Type": "ApplyEffect", "Effect": "Aaf_Echo" }
+      ]
+    },
+    {
+      "Type": "Delay",
+      "Seconds": 0.8,
+      "Actions": [
+        { "Type": "Blink", "Distance": 6.0 },
+        {
+          "Type": "ForEachTarget",
+          "Query": { "Type": "Self" },
+          "Actions": [
+            { "Type": "ApplyEffect", "Effect": "Aaf_Reform" }
+          ]
+        },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Self", "Volume": 0.7 }
+      ]
+    }
+  ]
+}

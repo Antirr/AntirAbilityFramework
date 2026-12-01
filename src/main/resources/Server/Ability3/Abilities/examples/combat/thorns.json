@@ -1,0 +1,14 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Passive", "Retaliation"]},
+  "Activation": "Passive",
+  "Cooldown": { "Seconds": 1.0 },
+  "Triggers": [ { "Type": "OnDamageTaken", "MinDamage": 1.0 } ],
+  "OnExecute": [
+    { "Type": "DealDamage", "Base": "1 + level", "Cause": "Physical" },
+    { "Type": "SpawnParticle", "Particle": "Shield_Block", "Target": "Self", "YOffset": 1.0 },
+    { "Type": "SpawnParticle", "Particle": "Impact_Poison", "Target": "Targets", "FaceCaster": true, "YOffset": 1.0 },
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Block", "Target": "Self", "Volume": 0.7 }
+  ]
+}

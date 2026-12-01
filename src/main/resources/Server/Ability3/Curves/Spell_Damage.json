@@ -1,0 +1,4 @@
+{
+  "Type": "Curve",
+  "Expr": "10 * pow(1.12, level - 1)"
+}

@@ -1,0 +1,11 @@
+{
+  "$Comment": "Short entity effect that drives the Aaf_Dissolve ModelVFX on whoever it's applied to. Used for the afterimage clone (dissolves the spawned copy) and the self teleport/flash.",
+  "Duration": 0.8,
+  "Infinite": false,
+  "Debuff": false,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "ApplicationEffects": {
+    "ModelVFXId": "Aaf_Dissolve"
+  }
+}

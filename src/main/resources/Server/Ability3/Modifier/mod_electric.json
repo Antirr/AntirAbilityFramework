@@ -1,0 +1,8 @@
+{
+  "Type": "Modifier",
+  "$Comment": "Socket-only demo modifier: raises the Electric param from 0, which both arms the Value/FetchValue electric gates AND is the bonus lightning damage per hit. Abilities author the gated branch once; this switch turns it on.",
+  "Target": {},
+  "Modify": [
+    { "Param": "Electric", "Add": 4.0 }
+  ]
+}

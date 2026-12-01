@@ -1,0 +1,8 @@
+{
+  "Type": "Modifier",
+  "$Comment": "Socket-only demo modifier: scales the shared Size param — melee reach on Modable_Strike, orb scale + explosion radius on Modable_Fireball.",
+  "Target": {},
+  "Modify": [
+    { "Param": "Size", "Mult": 1.5 }
+  ]
+}

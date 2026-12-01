@@ -1,0 +1,17 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Summon"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 60.0,
+                 "Filter": { "OwnedByCaster": true, "Group": "decoys" } },
+      "Actions": [
+        { "Type": "SpawnParticle", "Particle": "Teleport", "Target": "Targets" }
+      ]
+    },
+    { "Type": "DesummonGroup", "Group": "decoys" },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Caster", "Volume": 0.8 }
+  ]
+}

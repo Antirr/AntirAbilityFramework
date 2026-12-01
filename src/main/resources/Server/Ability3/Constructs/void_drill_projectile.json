@@ -1,0 +1,25 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 3,
+  "LifetimeSeconds": 4.0,
+  "Behaviors": [
+    { "Type": "Projectile", "Speed": 12.0, "HitRadius": 0.5, "EntityHit": "Pierce", "BlockHit": "Stop" }
+  ],
+  "OnTick": {
+    "IntervalSeconds": 0.15,
+    "Actions": [
+      { "Type": "SpawnParticle", "Particle": "Azure_Spiral", "Target": "Self", "Scale": 0.6 },
+      { "Type": "DestroyBlocks",
+        "Shape": { "Type": "Sphere", "Radius": 2.0 },
+        "MaxBlocksPerPulse": 96 },
+      { "Type": "ApplyImpulse",
+        "Shape": { "Type": "Sphere", "Radius": 5.0 },
+        "Mode": "Pull", "Strength": 0.6, "Falloff": "InverseSquare" }
+    ]
+  },
+  "OnExpire": [
+    { "Type": "SpawnParticle", "Particle": "VoidImpact", "Target": "Self", "Scale": 1.5 },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Self" },
+    { "Type": "CameraShake", "Effect": "Mace_Explode", "Target": "Self" }
+  ]
+}

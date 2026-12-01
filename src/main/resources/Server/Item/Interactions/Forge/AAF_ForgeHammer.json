@@ -1,0 +1,13 @@
+{
+  "Type": "Simple",
+  "Effects": {
+    "ItemPlayerAnimationsId": "Mace",
+    "ItemAnimationId": "SwingDown",
+    "WorldSoundEventId": "SFX_Mace_T2_Swing"
+  },
+  "RunTime": 0.6,
+  "Next": {
+    "Type": "ForgeStrike",
+    "RunTime": 0.3
+  }
+}

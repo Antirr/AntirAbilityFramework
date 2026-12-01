@@ -1,0 +1,22 @@
+{
+  "$Comment": "The oriented hall from an ability. /ability spawn Test_Dome2 is the fast way to iterate on the construct; this is the path that proves the whole chain. Learn and equip it (/ability learn test_dome2, /ability equip …) and press the key, then turn ninety degrees and press it again — the second hall runs the other way, because Facing: Caster is stamped from the look at the moment of the spawn.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 25 }
+  },
+
+  "Execute": [
+    {
+      "$Comment": "At: Caster, so the hall forms AROUND the player and the orientation is judged from inside it — which is the clearest way to see that it turned. Test_Dome3 is the same construct family placed down the look ray instead.",
+      "Spawn": {
+        "Construct": "#Test_Dome2",
+        "Set": { "Width": 3, "Long": "8 + Level", "Tall": 3, "Life": 25 },
+        "At": "Caster"
+      }
+    },
+    { "Notify": { "Text": "Hall raised", "Secondary": "It runs the way you were looking · 25 seconds",
+                  "Style": "Success" } }
+  ]
+}

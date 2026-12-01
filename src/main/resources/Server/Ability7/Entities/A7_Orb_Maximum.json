@@ -1,0 +1,7 @@
+{
+  "$Doc": "The Maximum orb: everything A7_Orb is (Parent), bigger, longer-lived and with a wider pull.",
+  "Parent": "A7_Orb",
+  "TranslationProperties": { "Name": "server.ability7.entities.A7_Orb_Maximum.name" },
+  "Params": { "Damage": 8, "Radius": 5, "Life": 12 },
+  "Model": { "Asset": "Fireball", "Scale": "1.2 + 0.15 * Charge" }
+}

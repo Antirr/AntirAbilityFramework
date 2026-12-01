@@ -1,0 +1,16 @@
+{
+  "$Comment": "THE SPRINT KEY, shared between a generic dash and whatever technique is selected. The press forks on the client's movement input BEFORE it becomes a cast — nine branches, each the same slotless Dodge cast carrying the name of the branch it sits on — and Failed is the None branch rather than an error path. See any branch file for why the fork exists and where an unanswered press goes.",
+
+  "$NoGateHere": "TAP-VERSUS-HOLD IS NOT THIS FILE'S BUSINESS. The dodge key is the sprint key and the arbitration belongs on the BUTTON — Server/Ability/Inputs/Dodge.json in the project that installs one — so every move that binds it, on this kit or any other, inherits the same settle and the same press-time aim stamp. Nothing here counts presses.",
+
+  "Type": "MovementCondition",
+  "Failed": "AAF_Layer_Dodge_None",
+  "Forward": "AAF_Layer_Dodge_Forward",
+  "Back": "AAF_Layer_Dodge_Back",
+  "Left": "AAF_Layer_Dodge_Left",
+  "Right": "AAF_Layer_Dodge_Right",
+  "ForwardLeft": "AAF_Layer_Dodge_ForwardLeft",
+  "ForwardRight": "AAF_Layer_Dodge_ForwardRight",
+  "BackLeft": "AAF_Layer_Dodge_BackLeft",
+  "BackRight": "AAF_Layer_Dodge_BackRight"
+}

@@ -1,0 +1,74 @@
+$Style = "Styles.ui";
+
+// One area in the hub's rail.
+//
+// The rail replaced a screen. Areas used to be a grid of tiles you clicked THROUGH to reach the
+// sections; now they are this list, always on screen beside the tiles, and picking one repaints the
+// tiles in place with no page swap. So a row has to read as a tab rather than as a card: flat, no
+// panel fill of its own until it is the selected one, and a left stripe that only the selection
+// wears.
+//
+// Java sets #RailName / #RailCount, fills #RailIcon with a game item, shows #RailActive and the
+// backing fill on the selected row, and shows #RailDot when anything under the area is off its
+// coded default. #RailButton is declared last and transparent so it covers the row without hiding
+// any of it.
+
+// Bound first: a texture path containing "../" must be a quoted string, and `.` parses as an
+// expression operator if written bare.
+@IconSlotPatch = "../../Common/ContainerPanelPatch.png";
+
+Group {
+    Anchor: (Horizontal: 0, Height: 40, Bottom: 4);
+
+    Group #RailFill {
+        Anchor: (Full: 0);
+        Background: #0b141f(0.92);
+        Visible: false;
+    }
+
+    Group #RailActive {
+        Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 3);
+        Background: #ccb588;
+        Visible: false;
+    }
+
+    ItemGrid #RailIcon {
+        Anchor: (Left: 12, Top: 7, Width: 26, Height: 26);
+        SlotsPerRow: 1;
+        AreItemsDraggable: false;
+        DisplayItemQuantity: false;
+        Style: (
+            SlotSize: 26,
+            SlotIconSize: 22,
+            SlotSpacing: 0,
+            SlotBackground: @IconSlotPatch
+        );
+    }
+
+    Label #RailName {
+        Anchor: (Left: 48, Top: 0, Bottom: 0, Right: 64);
+        Style: (FontSize: 13, TextColor: #c8d4e2, HorizontalAlignment: Start, VerticalAlignment: Center);
+        Text: "";
+    }
+
+    // The count sits hard right, and the changed dot rides just inside it rather than taking a
+    // column of its own: most areas never show one, and a reserved gap would tilt every name left
+    // for the sake of the two that do.
+    Label #RailCount {
+        Anchor: (Right: 26, Top: 0, Bottom: 0, Width: 30);
+        Style: (FontSize: 11, TextColor: #6e7da1, HorizontalAlignment: End, VerticalAlignment: Center);
+        Text: "";
+    }
+
+    Label #RailDot {
+        Anchor: (Right: 10, Top: 0, Bottom: 0, Width: 12);
+        Style: (FontSize: 15, TextColor: #ffc46a, HorizontalAlignment: Center, VerticalAlignment: Center);
+        Text: "•";
+        Visible: false;
+    }
+
+    Button #RailButton {
+        Anchor: (Full: 0);
+        Style: $Style.@OverlayButtonStyle;
+    }
+}

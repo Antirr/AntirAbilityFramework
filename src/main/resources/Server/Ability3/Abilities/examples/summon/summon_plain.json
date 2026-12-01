@@ -1,0 +1,8 @@
+{
+  "Type": "Ability",
+  "Parent": "Template_Summon",
+  "Params": {
+    "Group": "summon_plain",
+    "Expandable": true
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$Doc": "Combat card (special): Tornado Kick. A spinning kick that clears everything around you; meant for a press pattern (the default deck plays it on H L: a hold, then a tap). See A7_Card_Jab for what a card is.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Card_Tornado_Kick.name",
+    "Description": "server.ability7.abilities.A7_Card_Tornado_Kick.description"
+  },
+  "Labels": ["Card", "Card.Special"],
+  "MaxLevel": 5,
+  "Progression": { "Experience": { "Dealt": "Hit.Amount * 0.5" }, "Notify": { "Learned": false } },
+  "Params": { "Damage": [6, 7, 8, 9, 10] },
+  "Moves": {
+    "Play": {
+      "Animation": { "Id": "KickTornadoRight", "Set": "Daggers" },
+      "Sound": "SFX_Unarmed_Swing",
+      "CameraEffect": "Unarmed_Swing_Horizontal",
+      "MoveSpeed": 0.75,
+      "RunTime": 0.45,
+      "Active": {
+        "Duration": 0.2,
+        "At": { "0.15": [ { "A7_CombatCard": { "Sound": "", "HitSound": "SFX_Unarmed_Impact", "Particle": "Impact_Unarmed",
+                                               "Reach": 3.2, "Arc": 360, "MaxHits": 6, "Damage": "Damage", "Push": 6, "Lift": 2.5 } } ] }
+      },
+      "Recover": 0.28
+    }
+  }
+}

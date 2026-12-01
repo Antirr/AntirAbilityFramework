@@ -1,0 +1,32 @@
+{
+  "$Comment": "A MOD: a partial ability document, merged over the abilities it targets, for ONE entity at a time. Grant it with /ability augment mod_example, or from an ability with { \"Augment\": { \"Source\": \"...\", \"Mod\": \"mod_example\" } }, or from Java with AbilityApi.grantMod. Nothing here is a second grammar — Patch is an ability file, merged by exactly the rules 'Parent' inheritance uses, so an object merges key by key, an array REPLACES, and 'Key+' / '+Key' splice.",
+
+  "DisplayName": "Example Augment",
+  "Description": "Grafts a follow-up onto every example ability, and adds a move that was never authored on them.",
+
+  "$Comment_Targets": "Which abilities this may reach: an id, a list of ids, '#*' for every one of them, or an object with Ids/All/Any. Ids and the tag filters are an OR of each other, so naming both means 'these, plus whatever the tags catch'. It is tested against the ability as its FILE declares it, never against the patched result — a mod that could tag itself into its own target set would decide whether it applies by applying.",
+  "Targets": { "All": [ "Example" ] },
+
+  "$Comment_Priority": "Ascending merge order: a higher number is applied LAST, so its keys win where two mods collide. The order is a property of the ABILITY's list, which is what makes two entities holding the same mods compile — and share — one program.",
+  "Priority": 10,
+
+  "Patch": {
+    "$Comment_Splice": "Run after everything the ability already does. A plain 'Execute' would replace its instructions outright, which is the right default for a child ability file and almost never what a mod means.",
+    "Execute+": [
+      { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Volume": 0.5 } }
+    ],
+
+    "$Comment_Moves": "Moves merge key by key, so this ADDS one and leaves every move the ability already declared exactly where it was — including its declaration index, which a persisted unlockedMoves bit depends on. A move binds a button with \"Interaction\" (plus \"Edge\" and \"Taps\" for a gesture). A mod may not introduce an Unlock: its gate would be watched by nothing and the move could never open, so that is refused at load with a diagnostic rather than shipped as a move that silently does not exist.",
+    "Moves": {
+      "Example_Burst": {
+        "Interaction": "Secondary",
+        "Do": [
+          { "Windup": 0.2 },
+          { "DealDamage": { "Amount": 4 } }
+        ]
+      }
+    },
+
+    "$Comment_Numbers": "A number can be retuned here too — but if a NUMBER is all that differs, reach for a Modifier instead. That shifts values that are already compiled and costs nothing per read, where this compiles. Use a mod when an ability needs to do something it otherwise would not."
+  }
+}

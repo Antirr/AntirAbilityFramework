@@ -1,0 +1,20 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Utility", "Healing"]},
+  "Cooldown": { "Seconds": 45.0 },
+
+  "Execute": [
+    { "Type": "Stat", "Stat": "Health", "Below": 20 },
+    { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+    { "Type": "SpawnParticle", "Particle": "Potion_Health_Heal", "Target": "Self", "YOffset": 1.0 },
+    { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Self" },
+      "Actions": [
+        { "Type": "ModifyStat", "Stat": "Health", "Amount": "30 + 10 * level" }
+      ]
+    }
+  ]
+}

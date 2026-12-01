@@ -1,0 +1,31 @@
+{
+  "$Comment": "THE POSITIONAL WALL — the same nine bolts as test_volley, offset in BLOCKS rather than turned in degrees, so they leave parallel and stay parallel however far they go. Spacing and Spread are the two axes of the same lattice and either may be zero; a volley with both is a fanned wall.",
+
+  "$Which_one": "Angular for anything that should cover a cone — a spray, a scattergun, a burst meant to catch a dodge. Positional for anything whose shape matters at the far end — a wave of cutting planes, a row of pillars, a formation. Positional is also the one that needs nothing from the construct file: Spacing moves the bolts apart without touching their heading, so it works on a construct whose Travel reads Aim: Owner.",
+
+  "$Sweep": "StaggerBy Row makes this three waves climbing, and the verb PARKS between them rather than scheduling them — so each wave re-resolves At against the aim the caster has THEN. Fire it while turning and the wall sweeps across the world. Waves that were scheduled could not do that.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 6 }
+  },
+
+  "Execute": [
+    { "PlaySound": { "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" } },
+    {
+      "Volley": {
+        "Construct": "#Test_Bolt",
+        "Rows": 3,
+        "Columns": 3,
+        "Spacing": { "Right": 1.6, "Up": 1.2 },
+        "Stagger": 0.2,
+        "StaggerBy": "Row",
+        "At": { "Look": { "Range": 2, "Clearance": 1 } },
+        "Set": { "Damage": "6 + Level", "Speed": 20, "Life": 3 }
+      }
+    },
+    { "$Note": "Reached only after the LAST wave has gone out: a staggered volley holds the program on itself, exactly as a Delay does.",
+      "Notify": { "Text": "Wall", "Secondary": "Three waves of three", "Style": "Success" } }
+  ]
+}

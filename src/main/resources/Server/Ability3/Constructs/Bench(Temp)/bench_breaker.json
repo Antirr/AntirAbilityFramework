@@ -1,0 +1,17 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 1,
+  "LifetimeSeconds": 300.0,
+  "Behaviors": [
+    { "Type": "Orbit", "Radius": 8.0, "DegreesPerSecond": 60.0, "HeightOffset": 1.0 }
+  ],
+  "OnTick": {
+    "IntervalSeconds": 0.25,
+    "Actions": [
+      { "Type": "BenchCount", "Counter": "breaker_pulses" },
+      { "Type": "DestroyBlocks", "Shape": { "Type": "Sphere", "Radius": 1.5 },
+        "RandomOffset": 6.0, "MaxBlocksPerPulse": 0, "SendParticles": false, "DeferLighting": true }
+    ]
+  },
+  "OnExpire": [ { "Type": "BenchCount", "Counter": "expiries" } ]
+}

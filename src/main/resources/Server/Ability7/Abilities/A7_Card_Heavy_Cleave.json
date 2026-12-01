@@ -1,0 +1,25 @@
+{
+  "$Doc": "Combat card (heavy): Heavy Cleave. A sweeping blow across nearly everything in front of you; less damage than the Smash but it reaches a crowd. Reads Charge (2 = held through the windup). See A7_Card_Jab for what a card is.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Card_Heavy_Cleave.name",
+    "Description": "server.ability7.abilities.A7_Card_Heavy_Cleave.description"
+  },
+  "Labels": ["Card", "Card.Heavy"],
+  "MaxLevel": 5,
+  "Progression": { "Experience": { "Dealt": "Hit.Amount * 0.5" }, "Notify": { "Learned": false } },
+  "Params": { "Damage": [7, 8, 10, 11, 13] },
+  "Moves": {
+    "Play": {
+      "Animation": { "Id": "SwingLeftCharged", "Set": "Battleaxe" },
+      "Sound": "SFX_Battleaxe_T1_Swing_Charged",
+      "CameraEffect": "Battleaxe_Sweep",
+      "MoveSpeed": 0.65,
+      "RunTime": 0.5,
+      "Active": {
+        "Duration": 0.2,
+        "At": { "0.14": [ { "A7_CombatCard": { "Sound": "", "HitSound": "SFX_Unarmed_Impact", "Particle": "Impact_Unarmed", "Reach": 3.6, "Arc": 160, "MaxHits": 5, "Damage": "Damage * (Charge >= 2 ? 1.5 : 1)", "Push": "Charge >= 2 ? 6 : 3", "Lift": 1.5 } } ] }
+      },
+      "Recover": 0.3
+    }
+  }
+}

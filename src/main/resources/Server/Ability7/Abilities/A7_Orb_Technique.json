@@ -1,0 +1,107 @@
+{
+  "$Doc": "Sample. Ability1: hold to charge three stages (one bar with a mark per stage; each stage is announced), release to burst; at full charge an orb stays with you. Double-tap Ability1 to arm Maximum: the next full charge leaves a Maximum orb instead. Ability2 (only while an orb is out): launch it. Dodge key: dodge the way you move; properly airborne (0.15 s off the ground, so a step down a block edge does not count) an air dash, also the way you steer; sneaking a slide.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Orb_Technique.name",
+    "Description": "server.ability7.abilities.A7_Orb_Technique.description"
+  },
+  "Labels": ["Technique", "Technique.Orb"],
+  "MaxLevel": 10,
+  "Params": {
+    "Damage": [8, 10, 12, 14, 16, 18, 20, 22, 24, 26],
+    "Radius": "3 + 0.2 * Level",
+    "ChantTime": "Config.ChantTime"
+  },
+  "Moves": {
+    "Cast": {
+      "Input": "Ability1",
+      "Cost": { "Stamina": 2 },
+      "Cooldown": 3,
+      "Charge": {
+        "Animation": { "Id": "CastHurlCharging", "Set": "Spellbook" },
+        "HoldAnimation": { "Id": "CastHurlCharged", "Set": "Spellbook" },
+        "Announce": true,
+        "Stages": {
+          "Spark": { "Time": "ChantTime", "MoveSpeed": 0.7,
+                     "OnReach": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Charge" } ] },
+          "Swell": { "Time": "ChantTime",
+                     "OnReach": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Charge" } ] },
+          "Full":  { "Time": "ChantTime * 1.5", "MouseSensitivity": 0.6,
+                     "OnReach": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Impact" } ] }
+        },
+        "Hang": true,
+        "MinStages": "clamp(2 - floor(Level / 4), 0, 2)",
+        "Undercharged": "Fizzle"
+      },
+      "Animation": { "Id": "CastSummon", "Set": "Staff" },
+      "FizzleAnimation": { "Id": "Interact", "Set": "Default" },
+      "Pushback": { "MinDelay": 0.1, "MaxDelay": 0.5, "MaxTotal": 1.0, "MinDamage": 2, "MaxDamage": 20 },
+      "OnActivate": {
+        "Blast": [
+          { "A7_Burst": { "Radius": "Radius + 0.5 * Charge", "Amount": "Damage * (1 + 0.25 * Charge)" } }
+        ],
+        "Orb": [
+          { "If": "Charge >= 3 && Status(A7_Maximum) == 0" },
+          { "Spawn": { "Entity": "A7_Orb", "Group": "Orb", "Ref": "Held", "Forward": 3, "Up": 1.6,
+                       "With": { "Damage": "Damage * 0.4", "Radius": "Radius" } } }
+        ],
+        "Maximum": [
+          { "If": "Charge >= 3 && Status(A7_Maximum) > 0" },
+          { "Spawn": { "Entity": "A7_Orb_Maximum", "Group": "Orb", "Ref": "Held", "Forward": 3.5, "Up": 1.8,
+                       "With": { "Damage": "Damage * 0.6", "Radius": "Radius * 1.5" } } },
+          { "Select": "Self" },
+          { "ClearStatus": "A7_Maximum" },
+          { "Notify": "Maximum!" }
+        ]
+      },
+      "Refund": { "Fizzled": 1, "Interrupted": 0.5 },
+      "CooldownOn": { "Interrupted": 0.35 }
+    },
+    "Arm_Maximum": {
+      "Input": "Ability1",
+      "Taps": 2,
+      "Cost": { "Stamina": 3 },
+      "Cooldown": 1,
+      "OnActivate": [
+        { "Select": "Self" },
+        { "Status": { "Id": "A7_Maximum", "Seconds": 6 } },
+        { "Sound": "SFX_Skeleton_Mage_Spellbook_Charge" },
+        { "Notify": { "Text": "Maximum armed", "Detail": "Your next full charge releases a Maximum orb." } }
+      ]
+    },
+    "Launch": {
+      "Input": "Ability2",
+      "When": "GroupCount(Orb) > 0",
+      "OnActivate": [ { "Send": { "To": "Held", "Event": "Launch" } } ]
+    },
+    "Dodge": {
+      "Input": "Dodge",
+      "Parallel": true,
+      "Cooldown": 0.3,
+      "Cost": { "Stamina": 1.5 },
+      "OnActivate": [
+        { "Invulnerable": 0.25 },
+        { "Dash": { "Direction": "Movement", "Force": 16, "Up": 2 } },
+        { "Animation": { "Set": "Daggers", "Clear": 0.45,
+                         "Directional": { "Forward": "DashForward", "Back": "DashBackward", "Left": "DashLeft", "Right": "DashRight" } } }
+      ]
+    },
+    "Air_Dash": {
+      "Input": "Dodge",
+      "When": "AirTime > 0.15",
+      "Parallel": true,
+      "Cooldown": 0.6,
+      "OnActivate": [
+        { "Dash": { "Direction": "Movement", "Force": 13, "Up": 4 } },
+        { "Animation": { "Set": "Daggers", "Clear": 0.45,
+                         "Directional": { "Forward": "DashForward", "Back": "DashBackward", "Left": "DashLeft", "Right": "DashRight" } } }
+      ]
+    },
+    "Slide": {
+      "Input": "Dodge",
+      "When": "Sneaking",
+      "Parallel": true,
+      "Cooldown": 0.4,
+      "OnActivate": [ { "Dash": { "Direction": "Facing", "Force": 14 } } ]
+    }
+  }
+}

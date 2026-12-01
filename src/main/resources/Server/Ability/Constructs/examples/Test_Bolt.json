@@ -1,0 +1,51 @@
+{
+  "$Comment": "A visible thing that flies in a straight line and hits what it passes through — the smallest construct that shows a Facing off. Everything about a volley is invisible until something MOVES along the heading it was given, and a dome cannot show that.",
+
+  "$Comment_Aim": "Aim: Self is the line that makes this volleyable, and the only thing a construct has to say to be. Travel's default is Aim: Owner, which re-reads the caster's look at launch — correct for a single spawn, and it would collapse a fanned volley back onto one heading. Self reads the bolt's OWN facing, which on its first tick is exactly the pose the spawn gave it.",
+
+  "Params": {
+    "Damage": 8,
+    "Speed": 22,
+    "Life": 3,
+    "Reach": 1.2
+  },
+
+  "Lifetime": "@Life",
+  "Pulse": 0.05,
+  "OnOwnerEnd": "Keep",
+
+  "Body": { "Model": "", "HitBox": 0.35 },
+
+  "Pulses": {
+    "Trail": {
+      "Interval": 0.05,
+      "Do": [ { "SpawnParticle": { "Particle": "Azure_Spiral", "Scale": 0.35 } } ]
+    },
+    "Bite": {
+      "Interval": 0.05,
+      "Do": [
+        { "Query": { "Sphere": { "Radius": "@Reach" },
+                     "Collect": { "Entities": { "Unless": [ "Marker.Target.Test_Bolt_Hit" ], "Limit": 4 } } } },
+        { "ForEach": { "Take": "Entities", "Do": [
+            { "DealDamage": { "Amount": "@Damage", "Cause": "Physical", "Target": "Target" } },
+            { "SpawnParticle": { "Particle": "Impact_Explosion", "Target": "Target" } },
+            { "Mark": { "Id": "Test_Bolt_Hit", "Target": "Target", "Duration": "@Life" } }
+        ] } }
+      ]
+    }
+  },
+
+  "States": {
+    "Flight": {
+      "Default": true,
+      "OnEnter": [
+        { "Move": { "Travel": { "Speed": "@Speed", "Gravity": 0, "Aim": "Self", "StopOnBlock": true } } }
+      ]
+    }
+  },
+
+  "OnEnd": [
+    { "On": { "Expired": 1.0, "Blocked": 1.0 },
+      "Do": [ { "SpawnParticle": { "Particle": "Impact_Fire", "Scale": 0.4 } } ] }
+  ]
+}

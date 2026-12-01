@@ -1,0 +1,85 @@
+$Common = "../../Common.ui";
+$Style = "Styles.ui";
+
+// One editable config key.
+//
+// Java sets #RowName / #RowType / #RowDoc, paints #RowStatus + #RowAccent with the field's
+// default/changed/unsaved state, and shows exactly ONE input: #RowInput (text and numbers), #RowDrop
+// (enums and fixed-choice strings) or #RowToggle (booleans). #RowReset puts this one key back to its
+// coded default without touching anything else on the page.
+//
+// The whole row is addressed as "#FieldList[i] #Id", so every id here may repeat across rows.
+//
+// The two heights below are PLACEHOLDERS. Java overwrites both anchors per row, sized to that field's
+// documentation: help text runs from a dozen characters to nearly five hundred, and a Label does not
+// clip, so one authored height either wastes space or lets the long ones draw over the row beneath.
+// #RowDoc is Bottom-anchored so it grows with the card.
+Group {
+    Anchor: (Horizontal: 0, Height: 104);
+
+    Group #RowCard {
+        Anchor: (Left: 0, Top: 0, Right: 0, Height: 96);
+        Background: #0d1723;
+
+        // Left edge stripe, the at-a-glance "this one is not stock" mark. Transparent until Java
+        // paints it, so a page of untouched settings reads as a plain list.
+        Group #RowAccent {
+            Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 3);
+            Background: #00000000;
+        }
+
+        Label #RowName {
+            Anchor: (Left: 16, Top: 10, Width: 250, Height: 20);
+            Style: (FontSize: 13, TextColor: #ffffff, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+            Text: "";
+        }
+
+        Label #RowStatus {
+            Anchor: (Left: 272, Top: 12, Width: 92, Height: 16);
+            Style: $Style.@BadgeStyle;
+            Text: "";
+        }
+
+        Label #RowType {
+            Anchor: (Left: 16, Top: 30, Width: 348, Height: 14);
+            Style: $Style.@TypeStyle;
+            Text: "";
+        }
+
+        Label #RowDoc {
+            Anchor: (Left: 16, Top: 48, Right: 16, Bottom: 8);
+            Style: (FontSize: 11, TextColor: #7d8ea8, HorizontalAlignment: Start, VerticalAlignment: Start, Wrap: true);
+            Text: "";
+        }
+
+        TextField #RowInput {
+            Anchor: (Left: 372, Top: 12, Right: 102, Height: 28);
+            Background: #131d2a;
+            Padding: (Horizontal: 10);
+            Style: $Style.@FieldStyle;
+            PlaceholderText: "default";
+            PlaceholderStyle: $Style.@PlaceholderStyle;
+        }
+
+        DropdownBox #RowDrop {
+            Anchor: (Left: 372, Top: 12, Right: 102, Height: 28);
+            Style: (...$Common.@DefaultDropdownBoxStyle, EntriesInViewport: $Style.@DropdownEntriesInViewport);
+            Visible: false;
+        }
+
+        TextButton #RowToggle {
+            Anchor: (Left: 372, Top: 12, Width: 130, Height: 28);
+            Style: $Style.@ToggleStyle;
+            Text: "FALSE";
+            Visible: false;
+        }
+
+        TextButton #RowReset {
+            Anchor: (Right: 16, Top: 12, Width: 78, Height: 28);
+            Style: $Style.@GhostBtnStyle;
+            Text: "Reset";
+        }
+    }
+
+    Group { Anchor: (Height: 8); }
+}

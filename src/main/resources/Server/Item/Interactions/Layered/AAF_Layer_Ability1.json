@@ -1,0 +1,17 @@
+{
+  "$Comment": "Third kit, slot key 1. Ability1 casts slot 0 of whichever TECHNIQUE bar the owner is on; holding the Ability4 layer key re-points the same key at slot 0 of the UTILITY bar. Bars rather than Bar so the Pick cycle moves what this key addresses, with Bar as the fallback for an owner who has never been on any of them — without it a fresh player's press falls through to whichever bar happens to be FOCUSED, which for the chorded half is the technique bar it was pointed away from. Rename the four bars to the ones your loadout actually installs. Type is \"Cast\", not \"CastAbility\": ability3 registers that same spelling into the one global Interaction.CODEC map, and if it registers last this file decodes into the gen-3 button, which has no Slot, no Bars and no Chord.",
+  "$Input": "\"Use\", NOT the key's own name, and the distinction is the whole of the bug this kit shipped with. Slot says which ABILITY a press addresses; Input says which of that ability's MOVES it means — and content authors a move against an input NAME, which for every slot-key move in the kit is \"Interaction\": \"Use\". A key that named ITSELF reached a bind table with no row for it, so MoveResolve denied the press unbound; point() carries the cursor onto the slot regardless, so the key LOOKED like it worked while nothing cast and nothing chanted, and the second tap never reached the unselect — that lives on the held-back branch an unbound press never takes. All four slot keys therefore press \"Use\", exactly as the one-stage kit's do, and stay distinguishable by the SLOT each one names.",
+  "Type": "Cast",
+  "Input": "Use",
+  "Slot": 0,
+  "Bars": [ "Techniques", "Techniques1" ],
+  "Bar": "Techniques",
+  "Chord": {
+    "Modifier": "Alt",
+    "Slot": 0,
+    "Bars": [ "Utility", "Utility1" ],
+    "Bar": "Utility"
+  },
+  "HoldToCast": 0.35,
+  "AllowIndefiniteHold": true
+}

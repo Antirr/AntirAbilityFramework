@@ -1,0 +1,18 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Throw-Tech",
+  "Description": "Runner test: while you're being thrown, cast this to tech out of it. A ONE-SHOT occupies no lane, so it fires even while Thrown blocks casts. Kills the throw momentum, cancels the end-of-throw impact damage, strips the thrown/grabbed lock so you regain control at once, and gives you a brief slow-fall so you drift down instead of dropping. A no-op if you aren't currently being thrown.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "Guard", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+    { "Type": "CancelThrow", "Mode": "Slow", "Drag": 3.0, "EndSpeed": 2.0 },
+    { "Type": "RemoveEffect", "Effect": "AAF_Thrown", "Target": "Caster" },
+    { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Caster" },
+    { "Type": "Channel", "Lane": "SlowFall", "Band": "ActiveState", "Duration": 1.5, "IntervalSeconds": 0.1,
+      "Interruptible": true,
+      "OnTick": [ { "Type": "ApplyVelocity", "Up": 2.5, "Mode": "Add", "Target": "Caster" } ] },
+    { "Type": "Notify", "Text": "Teched out - momentum killed, control back, drifting down." }
+  ]
+}

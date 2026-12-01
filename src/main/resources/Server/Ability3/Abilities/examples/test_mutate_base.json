@@ -1,0 +1,40 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Test", "Mutable"]},
+  "Params": {
+    "Power": [5.0],
+    "Radius": [2.5]
+  },
+  "Cooldown": { "Seconds": 2.0 },
+  "WindupSeconds": 0.4,
+  "OnWindupStart": [
+    { "Type": "DebugLog", "Message": "base: cast wind-up (CastStart)" }
+  ],
+  "OnExecute": [
+    { "Type": "DebugLog", "Message": "base: execute (Power 5, cooldown 2s without talents)" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": "@Radius" },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "@Power", "Cause": "Physical" }
+      ]
+    }
+  ],
+  "States": {
+    "Calm": {
+      "OnExecute": [
+        { "Type": "DebugLog", "Message": "base: state Calm execute -> switching to Fury" },
+        { "Type": "ChangeState", "State": "Fury" }
+      ]
+    },
+    "Fury": {
+      "OnEnter": [
+        { "Type": "DebugLog", "Message": "base: entered Fury (OnEnter)" }
+      ],
+      "OnExecute": [
+        { "Type": "DebugLog", "Message": "base: state Fury execute -> switching to Calm" },
+        { "Type": "ChangeState", "State": "Calm" }
+      ]
+    }
+  }
+}

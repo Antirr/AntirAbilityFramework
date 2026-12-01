@@ -1,0 +1,8 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 5,
+  "Activation": "Passive",
+  "Tags": { "Ability": ["Passive", "Skill"] },
+  "Leveling": { "XpToNext": "20 * level" },
+  "OnExecute": []
+}

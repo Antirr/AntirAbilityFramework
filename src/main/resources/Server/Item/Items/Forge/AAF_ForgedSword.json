@@ -1,0 +1,32 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.AAF_ForgedSword.name",
+    "Description": "server.items.AAF_ForgedSword.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Weapon_Sword_Iron.png",
+  "Model": "Items/Weapons/Sword/Iron.blockymodel",
+  "Texture": "Items/Weapons/Sword/Iron_Texture.png",
+  "PlayerAnimationsId": "Sword",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "MaxDurability": 150,
+  "DurabilityLossOnHit": 0.1,
+  "Reticle": "DefaultMelee",
+  "Weapon": {},
+  "ItemSoundSetId": "ISS_Weapons_Blade_Large",
+  "Quality": "Rare",
+  "Extensions": {
+    "ForgeDisplay": {
+      "Scale": 1.1,
+      "Pitch": 0,
+      "Yaw": 0,
+      "Roll": 90,
+      "YOffset": 0,
+      "XOffset": 0.5,
+      "ZOffset": 0
+    }
+  }
+}

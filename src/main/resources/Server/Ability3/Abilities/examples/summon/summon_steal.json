@@ -1,0 +1,13 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Command"]},
+  "Cooldown": { "Seconds": 30.0 },
+  "OnExecute": [
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 8, "Filter": { "IsConstruct": true } },
+      "Actions": [ { "Type": "StealOwnership", "Mode": "Transfer" } ]
+    }
+  ]
+}

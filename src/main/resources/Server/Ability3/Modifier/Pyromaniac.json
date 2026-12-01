@@ -1,0 +1,8 @@
+{
+  "Type": "Modifier",
+  "Target": { "Tag": "Fire" },
+  "Modify": [
+    { "Param": "Radius", "Mult": 1.5 },
+    { "CooldownScale": 0.85 }
+  ]
+}

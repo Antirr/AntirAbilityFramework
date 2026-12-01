@@ -1,0 +1,120 @@
+$Common = "../../Common.ui";
+
+// Styles for the framework's own config editor (/aafconfig).
+//
+// Self-contained on purpose. A host that embeds the same VIEWS in its own menu brings its own
+// fragments and its own styles; this file dresses the standalone window and must not depend on any
+// host's style sheet, or the framework's page would break when a host was removed.
+//
+// Every style here is FLAT-COLOUR: Java repaints .Style.<State>.Background and label colours with a
+// bare hex to show state (a toggle flipping, a row going dirty), and a textured patch style silently
+// ignores that write.
+
+@TextPrimary = #ffffff;
+@TextSecondary = #96a9be;
+@TextMuted = #7d8ea8;
+@Accent = #ccb588;
+@Error = #ff8866;
+@Border = #22324a(0.55);
+@PanelFill = #0b141f(0.92);
+
+@Divider = Group {
+    Anchor: (Height: 1);
+    Background: @Border;
+};
+
+// Gold header over a block of admin content. The one piece of loud colour on the page: it is what
+// turns a wall of cards into named groups.
+@SectionHeaderStyle = (
+    FontSize: 15,
+    TextColor: @Accent,
+    RenderBold: true,
+    LetterSpacing: 1,
+    HorizontalAlignment: Start,
+    VerticalAlignment: Center
+);
+
+// Small uppercase state chip ("DEFAULT" / "CHANGED" / "UNSAVED"); Java sets the colour.
+@BadgeStyle = (
+    FontSize: 10,
+    TextColor: @TextMuted,
+    RenderUppercase: true,
+    LetterSpacing: 1,
+    HorizontalAlignment: Start,
+    VerticalAlignment: Center
+);
+
+// The muted type hint under a setting's name.
+@TypeStyle = (
+    FontSize: 10,
+    TextColor: @TextMuted,
+    RenderUppercase: true,
+    LetterSpacing: 1,
+    HorizontalAlignment: Start,
+    VerticalAlignment: Center
+);
+
+@FieldStyle = (FontSize: 13, TextColor: @TextPrimary);
+@PlaceholderStyle = (FontSize: 13, TextColor: #4b576c);
+
+// A dropdown panel is drawn from the box downward at its FULL entry count, and every one of ours
+// sits inside a scrolling list, so an uncapped enum paints a column that runs past its container.
+@DropdownEntriesInViewport = 6;
+
+// Primary action (Save).
+@PrimaryBtnStyle = TextButtonStyle(
+    Default: (Background: #1d2c42, LabelStyle: (FontSize: 13, TextColor: @Accent, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Hovered: (Background: #22324a, LabelStyle: (FontSize: 13, TextColor: @TextPrimary, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Pressed: (Background: #182438, LabelStyle: (FontSize: 13, TextColor: @TextPrimary, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Neutral secondary (Back, Discard, Restore defaults).
+@SecondaryBtnStyle = TextButtonStyle(
+    Default: (Background: #0b141f(0.8), LabelStyle: (FontSize: 12, TextColor: @TextSecondary, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Hovered: (Background: #142034,      LabelStyle: (FontSize: 12, TextColor: @TextPrimary, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Pressed: (Background: #0a1119,      LabelStyle: (FontSize: 12, TextColor: @Accent, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Per-row Reset: smaller and quieter than the secondary, because there is one on every row.
+@GhostBtnStyle = TextButtonStyle(
+    Default: (Background: #16202e, LabelStyle: (FontSize: 11, TextColor: @TextMuted, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Hovered: (Background: #22324a, LabelStyle: (FontSize: 11, TextColor: @TextPrimary, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Pressed: (Background: #0e151e, LabelStyle: (FontSize: 11, TextColor: @Accent, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Destructive (restore every setting). The only red control in the editor.
+@DangerBtnStyle = TextButtonStyle(
+    Default: (Background: #331a1a, LabelStyle: (FontSize: 12, TextColor: @Error, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Hovered: (Background: #4a2626, LabelStyle: (FontSize: 12, TextColor: #ffb09b, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Pressed: (Background: #220f0f, LabelStyle: (FontSize: 12, TextColor: @Error, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Boolean row control. Java overwrites all three states' label colour per flip (a CheckBox crashes
+// on an Activating binding, so a TextButton it is).
+@ToggleStyle = TextButtonStyle(
+    Default: (Background: #16202e, LabelStyle: (FontSize: 13, TextColor: @TextSecondary, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Hovered: (Background: #22324a, LabelStyle: (FontSize: 13, TextColor: @TextPrimary, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Pressed: (Background: #0e151e, LabelStyle: (FontSize: 13, TextColor: @TextPrimary, RenderBold: true, LetterSpacing: 1, HorizontalAlignment: Center, VerticalAlignment: Center)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Transparent door over a whole tile: the hover wash brightens the card without hiding its artwork.
+@OverlayButtonStyle = ButtonStyle(
+    Default: (Background: #00000000),
+    Hovered: (Background: #ffffff(0.08)),
+    Pressed: (Background: #000000(0.25)),
+    Sounds: $Common.@ButtonSounds
+);
+
+// Hover text MUST name a style: an unstyled tooltip is measured as one unwrapped line and draws its
+// background off the side of the screen.
+@TooltipStyle = TextTooltipStyle(
+    Background: (TexturePath: "../../Common/TooltipDefaultBackground.png", Border: 24),
+    MaxWidth: 400,
+    LabelStyle: (Wrap: true, FontSize: 16, TextColor: @TextPrimary),
+    Padding: 24
+);

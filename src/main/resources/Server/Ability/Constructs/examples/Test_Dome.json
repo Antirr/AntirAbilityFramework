@@ -1,0 +1,56 @@
+{
+  "$Comment": "A temporary dome: the OnEnd case. Builds a wool shell over two seconds, tracks who is standing inside it, then takes three seconds to give the terrain back when its lifetime runs out. Spawn it with /ability spawn Test_Dome. Restore: OnEnd also means it does NOT survive a restart — log out while it stands and it collapses on the first tick after the world reloads, which is the behaviour a domain wants and a house does not.",
+
+  "Params": {
+    "Radius": 8,
+    "Life": 20
+  },
+
+  "Lifetime": "@Life",
+
+  "$Comment_Structure": "Three figures, written in list order, and the order matters. The shell only replaces air — which now also means clutter, so a blade of grass no longer punches a hole through it — and it clips at terrain rather than eating a hillside. The floor disk says Replace: All, so it DOES overwrite ground, and it is the reason this construct has a ledger worth keeping at all. The third writes nothing and empties the volume of water.",
+  "Structure": {
+    "Figures": [
+      { "Shell": { "Radius": "@Radius", "Thickness": 1, "Block": "Cloth_Block_Wool_Blue" } },
+
+      { "$Comment": "FULL radius, with Overlap: Skip AND Clip: Sphere, and it needs both. Shrinking the disc so it clears the shell was the obvious fix and it is wrong in both directions: the sphere's inner surface at this height is sqrt(8^2 - 1) - 1 = 6.93 blocks out, so radius 7 punches through the wall and radius 6 leaves a ring of gap between the floor and it. There is no integer that fits. Skip lets the disc run to full width and decline the positions the shell already owns, which closes the INNER seam. Clip closes the outer one: a disc is a cylinder cross-section and reaches its full radius at every height, while the sphere one block down has shrunk to sqrt(64 - 1) = 7.94 — so the four positions on the cardinal axes sit outside the shell entirely, the shell never wrote them, and Skip has nothing to decline. That is the block poking out of each side of the dome. Clipped to the sphere the disc stops exactly where the shell's outer surface is, at any radius, with no arithmetic.",
+        "Disk":  { "Radius": "@Radius", "YOffset": -1, "Depth": 1,
+                   "Block": "Rock_Stone_Aqua", "Replace": "All",
+                   "Overlap": "Skip", "Clip": "Sphere" } },
+
+      { "$Comment": "THE DRAIN, and it is a figure with no Block at all. A fluid is not a block — water lives in its own palette on the chunk section, and the cell underneath it reads air — so a shell that seals the outside of a dome cast in a lake encloses a sphere that is still full of lake. The shell is not leaking; nothing ever touched the water.\n\nFluids: Clear takes the fluid from every position the figure COVERS rather than only from the ones it writes into, which is the whole difference between a dome that is sealed and a dome that is dry. With no Block it writes nothing: it exists to empty the volume and to remember what it emptied.\n\nFull @Radius rather than the interior, deliberately. The band the shell occupies was already drained as the shell was written — Fluids: Auto is the default and drains what a figure builds into, so a wool block never comes out waterlogged — and a drain that finds a dry cell records nothing and returns, so the overlap costs a lookup and no ledger row.\n\nEverything taken goes in the ledger beside the blocks and comes back when the dome collapses, levels included. A pool restored without its levels comes back as a wall of full blocks where a shoreline was.",
+        "Fill":  { "Radius": "@Radius", "Fluids": "Clear" } }
+    ],
+    "BuildSeconds": 2.0,
+    "ClearSeconds": 3.0,
+
+    "$Comment_Sweep": "WHICH WAY THE DOME FORMS. The walk is a linear cursor, and the direction its slowest digit advances along is the direction the shell appears to grow in — left alone that is always +Z, so every dome anybody ever raised formed north to south regardless of where they were standing or looking. Aim stamps the caster's look and the cursor advances along that instead. Look up and the dome forms floor to roof; look north-east and it forms from the south-west corner.\n\nTen directions: straight up, straight down, and the eight around the horizon — forward, forward-left, left, back-left, back, back-right, right, forward-right.\n\nThis changes the ORDER positions are written in and nothing else. The finished dome is identical block for block, which is exactly why it is a separate key from Facing rather than a second meaning bolted onto it.",
+    "Sweep": "Aim",
+
+    "$Comment_Sweep_Cost": "The six axis-aligned directions are free — the decode is the same three divisions with two results swapped. The four DIAGONALS are not, and it is worth knowing why: a diagonal is not a coordinate, so the walk changes basis and steps its cursor over u = x+z, which IS the distance along the diagonal. Recovering x and z from that needs u and its perpendicular to share a parity, so about three quarters of the index space names no block and is skipped — before the shape test and long before any chunk is read. BuildSeconds still means what it says: the pacing counts the same skewed space the walk steps through, rather than the cube.",
+
+    "$Comment_Facing": "Deliberately absent here — see Test_Dome2. A shell and a disc are radially symmetric, so no rotation about Y can change them. Facing on this file would be a key that provably did nothing, which is worse than not writing it.",
+
+    "Restore": "OnEnd",
+    "$Comment_Containers": "Skip is the default and is why a dome cast over somebody's chest steps around it: id, rotation and filler all round-trip, but a container's contents live in the chunk store and no ledger can give them back.",
+    "Containers": "Skip"
+  },
+
+  "$Comment_Area": "Occupancy is a separate component from the blocks, which is why a cage can have one without the other. There is no Follow field anywhere: an area sits at its carrier's transform, and this construct does not move, so the area does not either.",
+  "Area": {
+    "Shape": "Sphere",
+    "Radius": "@Radius",
+    "Interval": 0.5,
+    "IncludeOwner": true,
+    "OnEnter": [
+      { "Notify": { "Text": "Inside the dome", "Style": "Success", "Target": "Target" } }
+    ],
+    "OnLeave": [
+      { "Notify": { "Text": "Out of the dome", "Style": "Warning", "Target": "Target" } }
+    ]
+  },
+
+  "OnEnd": [
+    { "Always": true, "Do": [ { "PlaySound": { "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local" } } ] }
+  ]
+}

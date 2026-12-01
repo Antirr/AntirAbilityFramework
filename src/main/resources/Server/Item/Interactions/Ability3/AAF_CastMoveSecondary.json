@@ -1,0 +1,6 @@
+{
+  "$Comment": "Secondary move-bar button. No MaxChargeSeconds needed — see AAF_CastMovePrimary.",
+  "Type": "CastMove",
+  "Slot": "Secondary",
+  "DisplayProgress": true
+}

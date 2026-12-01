@@ -1,0 +1,15 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Follow-Hit",
+  "Description": "Runner test: blinks you behind the exact entity you last struck with a melee (rt_uppercut/rt_heavy record who they hit onto you), facing it - closing the gap on something you just sent flying, wherever it is now. Reads that stored reference directly (no radius scan) and spends it, so it's a one-shot per hit.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "ConsumeRef", "Key": "LastHit",
+      "OnFail": [ { "Type": "Notify", "Text": "Nothing remembered - land a melee hit first (uppercut/heavy)." } ] },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+    { "Type": "Blink", "To": "Target", "Behind": 1.6, "Face": true },
+    { "Type": "ApplyEffect", "Effect": "AAF_FallImmune", "Target": "Caster", "DurationSeconds": 5 },
+    { "Type": "Notify", "Text": "Closed in on your target!" }
+  ]
+}

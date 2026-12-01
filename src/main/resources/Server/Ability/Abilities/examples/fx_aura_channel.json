@@ -1,0 +1,28 @@
+{
+  "$Comment": "The teardown half, which is where presentation actually goes wrong. A finite burst ends by itself; a LOOPING system does not, and an aura left running after its channel dies is the bug this file exists to show the shape of. Hold the input to channel, release to stop.",
+
+  "Tags": { "Ability": [ "Example", "Fx" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 6 }
+  },
+
+  "Execute": [
+    { "$Comment": "Duration 0 means until released. The aura is respawned every pulse rather than attached once: a model-mounted system is unreliable for the caster's own camera and cannot be re-tinted, where a world system respawned at the caster tracks them just as well and costs one packet a pulse.",
+      "Channel": {
+        "Duration": 0,
+        "Interval": 0.4,
+        "Do": [
+          { "SpawnParticle": { "Particle": "Potion_Health_Heal", "Scale": 0.8, "Seconds": 0.6,
+                               "At": { "Offset": { "Up": 0.4 } } } }
+        ]
+      }
+    }
+  ],
+
+  "Finally": [
+    { "$Comment": "Finally runs on completion, release AND interrupt alike, which is the only place a stop cannot be skipped — put it in the channel body and a stun leaves the aura burning forever. StopParticle cancels by REGION because the engine has no handle for 'the system this cast spawned', so the radius wants to be the smallest box that certainly contains it: too large and it takes out a second caster's identical aura standing next to you.",
+      "StopParticle": { "Particle": "Potion_Health_Heal", "Radius": 4, "Instant": false } },
+    { "PlaySound": { "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local" } }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "Type": "Ability",
+  "Parent": "Template_Summon",
+  "Params": {
+    "Group": "summon_wolf"
+  }
+}

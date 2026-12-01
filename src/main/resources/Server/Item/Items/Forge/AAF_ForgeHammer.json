@@ -1,0 +1,29 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.AAF_ForgeHammer.name",
+    "Description": "server.items.AAF_ForgeHammer.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Tool_Hammer_Iron.png",
+  "Model": "Items/Tools/Hammer/Iron.blockymodel",
+  "Texture": "Items/Tools/Hammer/Iron_Texture.png",
+  "PlayerAnimationsId": "Mace",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "MaxDurability": 250,
+  "DurabilityLossOnHit": 0.0,
+  "Reticle": "DefaultMelee",
+  "Weapon": {},
+  "Interactions": {
+    "Primary": "AAF_ForgeHammer",
+    "Secondary": "AAF_ForgeCollect",
+    "Use": "AAF_ForgeCollect"
+  },
+  "Extensions": {
+    "Hammer": { "HitsToFinish": 6 }
+  },
+  "ItemSoundSetId": "ISS_Weapons_Blade_Large",
+  "Quality": "Rare"
+}

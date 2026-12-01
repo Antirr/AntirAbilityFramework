@@ -1,0 +1,31 @@
+{
+  "$Comment": "THE RING — eight bolts around the caster, each pointing outward, fired one at a time so it reads as a circle opening rather than as a burst. A ring is not a grid with the corners knocked off; it is its own arrangement, and it is the one thing the offset-per-spawn form could never write compactly.",
+
+  "$Face": "Face: Out is what turns each bolt along its own radius. Without it all eight keep the volley's own facing and fly outward in formation instead of scattering — which is a real thing to want (a wall of shields advancing together), and is why Base is the default rather than Out.",
+
+  "$Closed": "Arc 360 CLOSES: the step divides by the COUNT rather than by the gaps, so the eighth bolt sits 45 degrees from the first instead of duplicating it. A partial arc is an open fan and divides by the gaps, so its ends land exactly on Start and Start + Arc. Write Ring: { Count: 5, Arc: 120, Start: -60 } for a five-bolt spray across the front.",
+
+  "$Plane": "Flat is a ring on the ground. Plane: Aim stands it across the look instead — a wheel facing whatever the caster is aiming at, where angle zero is up and Face: Out points each bolt away from the hub.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 10 }
+  },
+
+  "Execute": [
+    { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local" } },
+    {
+      "$Flat": "Facing: Flat levels the whole ring, so looking at the floor does not tip it. The ring's own angles are measured from that base, which is what keeps Start meaning a compass bearing rather than something that depends on the caster's pitch.",
+      "Volley": {
+        "Construct": "#Test_Bolt",
+        "Ring": { "Count": 8, "Radius": 2.5, "Arc": 360, "Plane": "Flat", "Face": "Out" },
+        "Stagger": 0.08,
+        "At": "Caster",
+        "Facing": "Flat",
+        "Set": { "Damage": "6 + Level", "Speed": 16, "Life": 3 }
+      }
+    },
+    { "Notify": { "Text": "Ring", "Secondary": "Eight bolts, one at a time", "Style": "Success" } }
+  ]
+}

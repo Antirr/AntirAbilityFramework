@@ -1,0 +1,47 @@
+{
+  "Type": "Construct",
+  "$Comment": "Modable_Fireball's projectile. All tuning arrives per spawn via Capture (Damage/Size/Electric) into this construct's AbilityData — the ability's modifier variant re-bakes those params, so the SAME construct asset serves every socket combination. Electric branches gate on the captured value (FetchValue defaults to Subject Self = this construct).",
+  "LifetimeSeconds": 5.0,
+  "Model": "Arcane_Blue_Orb",
+  "Behaviors": [
+    { "Type": "Projectile", "Speed": 22.0, "Gravity": 1.0, "HitRadius": 0.4 }
+  ],
+  "OnTick": {
+    "IntervalSeconds": 0.15,
+    "Actions": [
+      { "Type": "SpawnParticle", "Particle": "Fire_ChargeOrange", "Target": "Self", "Scale": 0.6 },
+      { "Type": "If", "If": { "Type": "FetchValue", "Key": "Electric", "AtLeast": 1 }, "Then": [
+        { "Type": "SpawnParticle", "Particle": "Lightning", "Target": "Self", "Scale": 0.5 }
+      ] }
+    ]
+  },
+  "OnHitEntity": [
+    { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": { "Type": "Expression", "Expr": "2.5 * size",
+        "Bind": { "size": { "Var": "Size", "Subject": "Self" } } } },
+      "Actions": [
+        { "Type": "DealDamage", "Cause": "Fire",
+          "Base": { "Type": "Expression", "Expr": "dmg", "Bind": { "dmg": { "Var": "Damage", "Subject": "Self" } } },
+          "ImpactParticles": [ { "SystemId": "Impact_Fire" } ] },
+        { "Type": "Knockback", "Strength": 0.4, "Vertical": 0.2 },
+        { "Type": "If", "If": { "Type": "FetchValue", "Key": "Electric", "AtLeast": 1 }, "Then": [
+          { "Type": "DealDamage", "Cause": "Elemental",
+            "Base": { "Type": "Expression", "Expr": "e", "Bind": { "e": { "Var": "Electric", "Subject": "Self" } } } },
+          { "Type": "SpawnParticle", "Particle": "Lightning", "Target": "Targets", "YOffset": 1.0 }
+        ] },
+        { "Type": "CameraShake", "Effect": "Impact", "Target": "Targets" }
+      ]
+    }
+  ],
+  "OnHitBlock": [
+    { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" }
+  ],
+  "OnExpire": [
+    { "Type": "SpawnParticle", "Particle": "Impact_Explosion", "Target": "Self", "Scale": 0.7 },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Miss", "Target": "Self" }
+  ]
+}

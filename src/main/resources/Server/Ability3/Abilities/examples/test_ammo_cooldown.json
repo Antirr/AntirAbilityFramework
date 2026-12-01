@@ -1,0 +1,15 @@
+{
+  "Type": "Ability",
+  "DisplayName": "Ammo Cooldown Test",
+  "Description": "One Primary move, fully declarative: Charges 2 = two shots you can fire back to back, BetweenSeconds 1.5 = but gated 1.5s apart, Seconds 10 = each spent charge regenerates 10s after it was spent. No Execute cooldown logic - the charge pool does it all automatically.",
+  "Tags": { "Ability": ["Test"] },
+  "Moves": {
+    "Fire": {
+      "Slot": "Primary",
+      "Cooldown": { "Seconds": 10.0, "Charges": 2, "BetweenSeconds": 1.5 },
+      "OnExecute": [
+        { "Type": "Notify", "Mode": "Chat", "Text": "[AmmoTest] fired (2 charges, 1.5s between spends, 10s regen each - all automatic)" }
+      ]
+    }
+  }
+}

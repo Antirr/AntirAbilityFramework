@@ -1,0 +1,29 @@
+{
+  "$Doc": "A combat card: one melee strike. Sound (the swing, at the caster) and HitSound (on each target hit) may be \"\" for none. An optional server-played animation (Anim, empty by default: a player's move animates itself through its own Animation, which the client plays and ends cleanly), a wedge in front of the caster, damage, knockback, an impact effect and an optional stun. Moves play a card by naming it like an op and overriding what differs.",
+  "Params": {
+    "Anim": "",
+    "AnimSet": "Default",
+    "Sound": "SFX_Battleaxe_T1_Shove",
+    "Particle": "Impact_Shield_Bash",
+    "HitSound": "",
+    "Cause": "Physical",
+    "Reach": 2.5,
+    "Arc": 100,
+    "MaxHits": 3,
+    "Damage": 6,
+    "Push": 4,
+    "Lift": 1,
+    "StunTime": 0
+  },
+  "Run": [
+    { "Animation": { "Id": "Anim", "Set": "AnimSet", "Clear": 0.6 } },
+    { "Sound": "Sound" },
+    { "Select": { "Sphere": "Reach", "Cone": "Arc", "Filter": "Hostile", "Limit": "MaxHits", "Sort": "Nearest" } },
+    { "Damage": { "Amount": "Damage", "Cause": "Cause" } },
+    { "Sound": { "Id": "HitSound", "At": "Targets" } },
+    { "Knockback": { "Strength": "Push", "Up": "Lift" } },
+    { "Particle": { "Id": "Particle", "At": "Targets", "Up": 1 } },
+    { "If": "StunTime > 0" },
+    { "Effect": { "Id": "Stun", "Seconds": "StunTime" } }
+  ]
+}

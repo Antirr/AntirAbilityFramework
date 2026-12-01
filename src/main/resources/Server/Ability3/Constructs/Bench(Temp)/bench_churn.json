@@ -1,0 +1,16 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 1,
+  "LifetimeSeconds": 300.0,
+  "OnTick": {
+    "IntervalSeconds": 0.25,
+    "Actions": [
+      { "Type": "BenchCount", "Counter": "churn_pulses" },
+      { "Type": "PlaceBlocks", "Shape": { "Type": "Sphere", "Radius": 2.0 }, "Block": "Rock_Stone_Aqua",
+        "YOffset": 4.0, "MaxBlocksPerPulse": 0, "SendParticles": false, "DeferLighting": true },
+      { "Type": "DestroyBlocks", "Shape": { "Type": "Sphere", "Radius": 2.0 },
+        "YOffset": 4.0, "MaxBlocksPerPulse": 0, "IncludeUnbreakable": true, "SendParticles": false, "DeferLighting": true }
+    ]
+  },
+  "OnExpire": [ { "Type": "BenchCount", "Counter": "expiries" } ]
+}

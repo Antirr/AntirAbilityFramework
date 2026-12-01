@@ -1,0 +1,16 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_AAF_Example_Fighter",
+
+  "$Comment": "THE OPENING TEST. Two abilities and nothing else: a tap on a short cooldown and a two-second timed wind-up. Spawn one, stand in front of it, and you should see it alternate — bolt, bolt, commit to a slam, bolt — with a visible pause where the slam charges. If the pause is missing but the slam still fires, the press is going out as a tap and ChargeSeconds is not reaching the intent.\n\nWas a variant of the engine's Template_Intelligent and cast ability3 ids, which stopped working when the CastAbility/AbilityReady names moved to the gen-4 seam: the option types still resolved, but the ability ids they named live in the Ability3 store and gen-4 could not find them. It now grants and casts the gen-4 examples in Server/Ability/Abilities/examples/npc.",
+
+  "Modify": {
+    "NameTranslationKey": "server.npcRoles.AAF_Test_Caster.name",
+    "MaxHealth": 60,
+    "MaxWalkSpeed": 9,
+    "ViewRange": 20,
+    "KitAbilities": [ "ai_bolt", "ai_slam" ],
+    "KitLevel": 1,
+    "_CombatConfig": "CAE_AAF_Caster"
+  }
+}

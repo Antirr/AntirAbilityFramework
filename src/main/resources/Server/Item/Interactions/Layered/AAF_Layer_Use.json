@@ -1,0 +1,16 @@
+{
+  "$Comment": "Third kit, slot key 4. Use is the fourth slot key rather than a move button: Ability1-3 and Use are the bar, and the mouse is left to the abilities themselves. Bars follows the Pick cycle; Bar is the fallback for an owner who has never been on any of them. Type is \"Cast\" rather than \"CastAbility\" so ability3 cannot win the spelling and swallow the kit.",
+  "Type": "Cast",
+  "Input": "Use",
+  "Slot": 3,
+  "Bars": [ "Techniques", "Techniques1" ],
+  "Bar": "Techniques",
+  "Chord": {
+    "Modifier": "Alt",
+    "Slot": 3,
+    "Bars": [ "Utility", "Utility1" ],
+    "Bar": "Utility"
+  },
+  "HoldToCast": 0.35,
+  "AllowIndefiniteHold": true
+}

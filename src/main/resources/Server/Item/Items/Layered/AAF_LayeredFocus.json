@@ -1,0 +1,55 @@
+{
+  "$Comment": "Template for the THIRD ability kit: Ability1-3 and Use are the four loadout slots, Ability4 is a layer key that re-points all four (and the Pick) at the utility bars, and Pick scrolls whichever layer is held. A TAP of a slot key moves the cursor onto that slot, a tap of the slot it is already on puts it down again, and a HOLD past 0.35s casts; Primary and Secondary are slotless, so they drive whatever the cursor is on. Expects bars named Techniques/Techniques1 and Utility/Utility1 — rename the Bars arrays in Server/Item/Interactions/Layered/ to match the loadout your project installs.",
+
+  "$Lit": "THE LIT BAR FOLLOWS THE LAYER TOO, and that is the SwapTo's job, not the layer key's. AAF_Layer_SwapTo names both layers on one SetLoadout — Bar/Restore for the technique set, Chord for the utility one — and LoadoutSystems.LayerFocus derives focus from (this item, modifier held) once per tick it is in hand. Without it the kit was half-visible: the four slot keys re-point themselves by naming Bars, but they resolve from the focus HISTORY without claiming focus, so holding Ability4 changed what every key pressed and changed nothing on screen. Rename the bars there along with the ones below.",
+
+  "$Bars": "THE MOUSE BUTTONS NAME THE SAME BARS THE SLOT KEYS DO, and a rename has to reach all of them. A slotless Cast with no Bar reads the FOCUSED bar, while a slot key carrying Bars resolves from the owner's focus HISTORY without claiming focus — so a kit that named the set on its keys and left it off its mouse buttons had the two reading different bars, and Primary and Secondary were dead. See AAF_Layer_Primary's $WhyItNamesBars.",
+
+  "$Stolen": "ABILITY2 AND ABILITY3 ARE NOT AN ITEM'S TO BIND, and the blocks below work anyway. InteractionContext.forInteraction special-cases exactly those two: with anything in the hand it returns a context on inventory section -11 pointed at the ability BENCH, and getRootInteractionId there reads the BENCH item's ItemAbility.getCastRootId — never this map. An empty bench gives null and the chain is cancelled; a benched ability item usable with what is in hand fires ITS root instead, which is why slot keys 2 and 3 used to cast a rune. InputTakeoverSystems gives the keys back by installing the roots named below as an entity-level Interactions override, which getRootInteractionId consults BEFORE the -11 branch — so this map stays the single place they are authored.",
+
+  "TranslationProperties": {
+    "Name": "server.items.AAF_LayeredFocus.name",
+    "Description": "server.items.AAF_LayeredFocus.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Ingredient_Stick.png",
+  "Model": "Resources/Ingredients/Essence.blockymodel",
+  "Texture": "Items/Ingredients/Stick_Texture.png",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "PlayerAnimationsId": "Item",
+  "IconProperties": {
+    "Scale": 1.21,
+    "Rotation": [
+      67,
+      330,
+      0
+    ],
+    "Translation": [
+      1.3,
+      -1
+    ]
+  },
+  "Reticle": "DefaultMelee",
+
+  "$Weapon": "EMPTY, BUT NOT OPTIONAL, and not for the reason an earlier version of this note gave. It is not what makes Ability2/Ability3 reach the blocks below — nothing does; see $Stolen — it is what makes the CLIENT send those presses at all: the ability keys are weapon keys, and every shipped item that binds them carries a Weapon block. What this item deliberately does NOT carry is a Weapon TAG, so a benched ability item's canUseWith refuses this hand. That costs nothing, because the override answers first either way, and it means a kit with the framework switched off goes quiet rather than firing somebody's rune.",
+  "Weapon": {},
+
+  "Interactions": {
+    "SwapTo": "AAF_Layer_SwapTo",
+    "Ability1": "AAF_Layer_Ability1",
+    "Ability2": "AAF_Layer_Ability2",
+    "Ability3": "AAF_Layer_Ability3",
+    "Ability4": "AAF_Layer_Key",
+    "Use": "AAF_Layer_Use",
+    "Pick": "AAF_Layer_Cycle",
+    "Primary": "AAF_Layer_Primary",
+    "Secondary": "AAF_Layer_Secondary",
+    "Dodge": "AAF_Layer_Dodge"
+  },
+  "ItemSoundSetId": "ISS_Items_Foliage",
+  "DropOnDeath": true,
+  "Quality": "Epic"
+}

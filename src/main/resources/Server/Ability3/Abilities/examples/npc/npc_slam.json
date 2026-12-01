@@ -1,0 +1,18 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Test", "Npc"]},
+  "Cooldown": { "Seconds": 6.0 },
+  "Execute": [
+    { "Type": "Chargeable", "MinSeconds": 0.2, "MaxSeconds": 3.0 },
+    { "Type": "PlayAnimation", "Animation": "SwingDown", "ItemAnimations": "Longsword", "SendToSelf": true },
+    { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 1.2 },
+    { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 4.0 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": 12.0, "Cause": "Physical", "ChargeScale": true }
+      ]
+    }
+  ]
+}

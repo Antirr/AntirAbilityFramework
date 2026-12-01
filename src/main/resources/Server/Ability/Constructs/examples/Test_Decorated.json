@@ -1,0 +1,73 @@
+{
+  "$Comment": "A decorated dome: the same shell and floor as Test_Dome, plus set dressing that is NOT a formula. Spawn it with /ability spawn Test_Decorated. What this file exists to show is the second list — why decorations are not just more figures, and what Stage, Layer and Skip do once two lists share one ledger.",
+
+  "Params": {
+    "Radius": 12,
+    "Life": 30
+  },
+
+  "Lifetime": "@Life",
+
+  "Structure": {
+    "$Comment_Figures": "Both figures are Stage 0, so the shell and the floor rise TOGETHER rather than the floor waiting for the shell to seal. Before stages existed the list order meant 'one at a time' and there was no way to say this without reordering the list, which would have changed which figure won an overlap.",
+    "Figures": [
+      { "Shell": { "Radius": "@Radius", "Thickness": 2, "Block": "Cloth_Block_Wool_Purple",
+                   "Stage": 0 } },
+
+      { "$Comment": "Replace: All, so it overwrites ground — and therefore it is the figure that has to be told what NOT to overwrite. Skip names the Pillars layer, which the decoration below writes; Overlap: Skip separately declines the shell's own positions. Two different questions of the same ledger: one is 'has this structure written here', the other is 'has THAT layer written here'.",
+        "Disk":  { "Radius": "@Radius", "YOffset": -1, "Depth": 1,
+                   "Block": "Rock_Stone_Brick", "Replace": "All",
+                   "Overlap": "Skip", "Clip": "Sphere",
+                   "Stage": 0, "Skip": ["Pillars"] } },
+
+      { "$Comment": "The interior drain, once the shell is closed. Stage 1: there is nothing to be gained from draining a volume the shell has not finished enclosing.",
+        "Fill":  { "Radius": "@Radius", "Fluids": "Clear", "Stage": 1 } }
+    ],
+
+    "$Comment_Decorations": "The second list. Every row here is a POSITION LIST rather than a formula, which is the whole reason it cannot live in Figures: a figure is a membership predicate walked over a bounding box with a one-integer cursor, and a shrine has no predicate. Each writes into its own ledger LAYER, so its rows sit on top of the structure's rows at the same position rather than replacing them — which is what lets a theme be lifted while the dome stays standing.",
+    "Decorations": [
+      { "$Comment": "Ribs, and the reason Anchor: Figure exists. Every block of this is a function of figure 0's RESOLVED radius — a number decided per cast — so there is no offset from the centre that describes it. Stage 0: it goes down WITH the shell, before the floor disc, which is why the disc has to Skip it. Layer: Pillars is what the disc's Skip names.",
+        "Generate": "BonePillars",
+        "Layer": "Pillars",
+        "Stage": 0,
+        "Anchor": "Figure",
+        "Figure": 0,
+        "Params": { "Count": 10, "Lean": 0.95 },
+        "Blocks": { "Pillar": "Cloth_Block_Wool_White" } },
+
+      { "$Comment": "An islet under the shrine. Anchor: Floor probes for a surface, which by stage 2 is the floor disc the figures laid — generating at spawn instead would have anchored it to the terrain the dome replaced.",
+        "Generate": "Island",
+        "Stage": 2,
+        "Anchor": "Floor",
+        "Params": { "Radius": 5 },
+        "Blocks": { "Ground": "Soil_Sand" } },
+
+      { "$Comment": "The shrine on top of the islet. Stage 3 rather than 2, because Anchor: Floor has to find ground the island has already raised — a decoration that probed while the island was still being written would ground itself on whatever half of it existed. StartAt 0.6 lets it begin once the island is most of the way down rather than waiting for the last block, which is a stage boundary softened rather than removed.",
+        "Generate": "Shrine",
+        "Stage": 3,
+        "StartAt": 0.6,
+        "Anchor": "Floor",
+        "Params": { "HalfWidth": 3, "Height": 5 },
+        "Blocks": { "Pillar": "Wood_Hardwood_Planks", "Roof": "Rock_Stone_Brick", "Base": "Rock_Stone_Aqua" } }
+    ],
+
+    "BuildSeconds": 3.0,
+    "ClearSeconds": 3.0,
+    "Sweep": "Aim",
+
+    "$Comment_Restore": "OnEnd, and the decorations come back out with everything else. They are ledger ROWS, not something re-derived from the figures — which is what lets a merged dome hand them off to whoever wins rather than leaving a themed scar behind. It is also why Restore: Never would be a load error here: every Skip above consults a ledger that a Never structure never takes.",
+    "Restore": "OnEnd",
+    "Containers": "Skip"
+  },
+
+  "Area": {
+    "Shape": "Sphere",
+    "Radius": "@Radius",
+    "Interval": 0.5,
+    "IncludeOwner": true
+  },
+
+  "OnBuilt": [
+    { "Notify": { "Text": "The shrine stands", "Style": "Success", "Target": "Owner" } }
+  ]
+}

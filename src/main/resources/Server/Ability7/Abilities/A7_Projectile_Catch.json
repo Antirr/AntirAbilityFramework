@@ -1,0 +1,39 @@
+{
+  "$Doc": "Test kit for the Ability7ProjectileCatch sub-plugin. Use raises a ProjectileCatch field for 15 seconds; any projectile flying at you (a skeleton's arrow, another player's bow) stops on a shell Reach blocks out from your hitbox (closer the faster it flies: half as far at HalfSpeed blocks per second) with no damage or hit effects and hangs frozen. Walk at them and the ones within Sway blocks of their spot are pushed and turned out of your way, the nearer the more (Turn: how much they swing with the push). Once one is more than Radius blocks from you, or the field drops, it flies on from where it hangs, along its facing, at the speed it was caught at. Use while the field is up drops it. /a7 grant A7_Projectile_Catch.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Projectile_Catch.name",
+    "Description": "server.ability7.abilities.A7_Projectile_Catch.description"
+  },
+  "Labels": ["Technique"],
+  "MaxLevel": 1,
+  "Params": {
+    "Duration": 120,
+    "Radius": 4,
+    "Reach": 2,
+    "HalfSpeed": 40,
+    "Sway": 0.75,
+    "Turn": 1
+  },
+  "Moves": {
+    "Raise": {
+      "Input": "Use",
+      "When": "Status(ProjectileCatch) == 0",
+      "Cooldown": 0.5,
+      "OnActivate": [
+        { "CatchProjectiles": { "Seconds": "Duration", "Hold": false, "Radius": "Radius", "Reach": "Reach", "HalfSpeed": "HalfSpeed", "Sway": "Sway", "Turn": "Turn" } },
+        { "Sound": "SFX_Avatar_Powers_Enable" },
+        { "Chat": "server.ability7.abilities.A7_Projectile_Catch.raised" }
+      ]
+    },
+    "Lower": {
+      "Input": "Use",
+      "When": "Status(ProjectileCatch) > 0",
+      "Cooldown": 0.5,
+      "OnActivate": [
+        { "ClearStatus": "ProjectileCatch" },
+        { "Sound": "SFX_Avatar_Powers_Disable" },
+        { "Chat": "server.ability7.abilities.A7_Projectile_Catch.lowered" }
+      ]
+    }
+  }
+}

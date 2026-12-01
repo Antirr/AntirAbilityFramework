@@ -1,0 +1,12 @@
+{
+  "$Comment": "Sustained guard mitigation applied while combat_block is held (removed on release). Halves incoming Physical damage. Duration is a safety cap; combat_block removes it explicitly on end.",
+  "Infinite": false,
+  "Duration": 30,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "DamageResistance": {
+    "Physical": [
+      { "Amount": 0.5, "CalculationType": "Percent" }
+    ]
+  }
+}

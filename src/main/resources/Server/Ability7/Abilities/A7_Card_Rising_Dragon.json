@@ -1,0 +1,30 @@
+{
+  "$Doc": "Combat card (special): Rising Dragon. A launching upward strike that throws the target high; meant for a press pattern (the default deck plays it on L L H: two taps, then a hold). See A7_Card_Jab for what a card is.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Card_Rising_Dragon.name",
+    "Description": "server.ability7.abilities.A7_Card_Rising_Dragon.description"
+  },
+  "Labels": ["Card", "Card.Special"],
+  "MaxLevel": 5,
+  "Progression": { "Experience": { "Dealt": "Hit.Amount * 0.5" }, "Notify": { "Learned": false } },
+  "Params": { "Damage": [9, 11, 13, 15, 17] },
+  "Moves": {
+    "Play": {
+      "Animation": { "Id": "SwingUpLeftCharged", "Set": "Mace" },
+      "Sound": "SFX_Mace_T1_Swing_Charged",
+      "CameraEffect": "Mace_Bash",
+      "MoveSpeed": 0.7,
+      "RunTime": 0.5,
+      "Active": {
+        "Duration": 0.2,
+        "At": { "0.14": [
+          { "A7_CombatCard": { "Sound": "", "HitSound": "SFX_Mace_T1_Impact", "Particle": "Impact_Unarmed",
+                               "Reach": 3.4, "Arc": 60, "MaxHits": 2, "Damage": "Damage * (Charge >= 2 ? 1.3 : 1)",
+                               "Push": 1.5, "Lift": "Charge >= 2 ? 13 : 10" } },
+          { "ScreenShake": { "Effect": "Impact_Strong", "Audience": "Self", "Intensity": 0.5 } }
+        ] }
+      },
+      "Recover": 0.3
+    }
+  }
+}

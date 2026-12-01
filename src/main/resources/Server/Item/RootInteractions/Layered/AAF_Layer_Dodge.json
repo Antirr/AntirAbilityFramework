@@ -1,0 +1,21 @@
+{
+  "$Comment": "THE SPRINT KEY. One root for a nine-way fork: AAF_Layer_Dodge asks the client which way it is being told to go, and each branch is the same slotless Dodge cast carrying that direction.",
+
+  "$RequireNewClick": "FALSE, and that is what makes a hold repeat at all. The key is edge-triggered — held or tapped, the client reports release within a frame — so a hold arrives as a press TRAIN rather than as one long press. Every move on this button is written against that.",
+
+  "$Cooldown": "A traffic ceiling on how often the client may re-run the root, NOT pacing: 0.06s is two ticks at 30tps, which keeps a held key from re-entering the chain every frame while staying far under any window a dodge cares about. Pacing belongs to the move and to the button's own settle.",
+
+  "$Rules": "All four sets EMPTY, as on every root in this kit: the dodge must be pressable while a slot key or the layer key is still down, and must not block them in turn.",
+
+  "Interactions": [
+    "AAF_Layer_Dodge"
+  ],
+  "RequireNewClick": false,
+  "Cooldown": { "Id": "AAF_Layer_Dodge_Repeat", "Cooldown": 0.06 },
+  "Rules": {
+    "BlockedBy": [],
+    "Blocking": [],
+    "InterruptedBy": [],
+    "Interrupting": []
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$Comment": "A small house: the Saved case. Build it with /ability spawn Test_Hut, walk away, log out, log back in — it is still standing, and /ability despawn still gives the ground back underneath it. That round trip is the whole point of this file, and it works only because the thing is small: a 4-radius box is a couple of thousand rows, well inside MAX_SAVED_ROWS (8192). Make Size big enough and the save is refused, the load reports it, and the hut collapses instead of standing with no record of what it replaced.",
+
+  "Params": {
+    "Size": 4,
+    "Wall": 3
+  },
+
+  "$Comment_Lifetime": "No Lifetime at all, so nothing ends it on its own — it stands until something removes it. That is what a built thing wants; a dome takes the opposite bargain.",
+
+  "$Comment_Owner": "Keep, because a house is not a limb of the person who built it. The default is Despawn, which is right for a summon — it should go when its caster does — and exactly wrong here: without this, logging out for good, or dying, takes the building with you.",
+  "OnOwnerEnd": "Keep",
+
+  "Structure": {
+    "Figures": [
+      { "$Comment": "The walls and roof. A Box shell is hollow, so this is a room rather than a solid cube — Thickness is how many blocks in from any face still count as wall.",
+        "Box": { "Radius": "@Size", "Height": "@Wall", "Thickness": 1,
+                 "Block": "Wood_Hardwood_Planks", "Replace": "All" } },
+
+      { "$Comment": "Hollow the inside out. A CUBE and not a Fill: Fill is a solid sphere, and a sphere inscribed in this box would touch the walls at their midpoints — punching a hole through the middle of every wall while leaving the corners solid. Written AFTER the box, because a carve listed first would be filled straight back in by the walls.",
+        "Cube": { "Radius": "@Size - 1", "Height": "@Wall - 1", "Block": "Air", "Replace": "All" } },
+
+      { "$Comment": "A stone floor at the BOTTOM of the box, not at your feet. The box is centred on where you stood and Height is a half-extent, so its floor is Wall blocks down — hence YOffset -3 against Wall 3. YOffset is a plain integer rather than a formula, so if you change Wall you change this too; a floor that floats two blocks inside the room is the failure that looks like a bug in the carve.",
+        "Disk": { "Radius": "@Size", "YOffset": -3, "Depth": 1,
+                  "Block": "Rock_Stone_Brick", "Replace": "All" } }
+    ],
+    "BuildSeconds": 1.0,
+    "ClearSeconds": 1.0,
+    "Restore": "Saved",
+    "Containers": "Skip"
+  }
+}

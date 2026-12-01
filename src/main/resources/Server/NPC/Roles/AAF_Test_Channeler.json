@@ -1,0 +1,16 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_AAF_Example_Fighter",
+
+  "$Comment": "THE LETTING-GO TEST. Everything this one does is open-ended and has to be ended by a second decision: it holds the slam until its target closes, and it burns the beam until its target escapes. That is the half of the vocabulary a tap can never exercise — ReleaseAbility, StopAbility, and the AbilityCharging / AbilityActivity reads the brain needs to know what it is already doing.\n\nWhat to watch for: it should back away WHILE charging (a held press is fire-and-forget, so the evaluator keeps choosing), then release when you walk into it. If it instead freezes for the whole hold, the press went out as a timed self-targeted one somewhere.",
+
+  "Modify": {
+    "NameTranslationKey": "server.npcRoles.AAF_Test_Channeler.name",
+    "MaxHealth": 90,
+    "MaxWalkSpeed": 8,
+    "ViewRange": 22,
+    "KitAbilities": [ "ai_beam", "ai_slam:3" ],
+    "KitLevel": 1,
+    "_CombatConfig": "CAE_AAF_Channeler"
+  }
+}

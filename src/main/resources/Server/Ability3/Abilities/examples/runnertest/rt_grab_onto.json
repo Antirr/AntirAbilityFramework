@@ -1,0 +1,67 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Grab-Onto",
+  "Description": "Telekinesis variant: USE grabs the entity under your crosshair and CLINGS to it - the entity keeps moving freely and drags YOU along (you're pulled to its side and won't let go), instead of freezing it and holding it in front. Your body squares up to face it (head stays free). Secondary lets go. No throw.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Moves": {
+    "Grab": {
+      "Slot": "Use",
+      "Cooldown": { "Seconds": 0.5 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+        { "Type": "Channel", "Lane": "Grip", "Band": "ActiveState", "Duration": 0, "IntervalSeconds": 1.0,
+          "Interruptible": false,
+          "Binds": { "Secondary": "Release" },
+          "OnEnd": [
+            { "Type": "ReleaseGrip" },
+            { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Self" }
+          ] },
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Ray", "Distance": 6.0, "HitRadius": 0.6 },
+          "Actions": [
+            { "Type": "Grip", "Cling": true },
+            { "Type": "ApplyEffect", "Effect": "AAF_Grabbed", "Target": "Caster", "DurationSeconds": 12 },
+            { "Type": "Channel", "On": "Target", "Lane": "Held", "Band": "ActiveState", "Duration": 0,
+              "IntervalSeconds": 0.05, "Interruptible": false,
+              "OnTick": [
+                { "Type": "Cling", "Distance": 1.4, "Height": 0.6, "Gain": 0.4, "MaxSpeed": 8.0 },
+                { "Type": "Face", "Source": "Caster", "Toward": "Self" }
+              ] },
+            { "Type": "Notify", "Target": "Targets", "Text": "Someone GRABBED ONTO you - shake them off however you can." },
+            { "Type": "Notify", "Text": "Grabbed on! You're dragged along (movement locked). Secondary to let go." }
+          ],
+          "OnFail": [
+            { "Type": "StopRunners", "Lanes": ["Grip"] },
+            { "Type": "Notify", "Text": "Nothing in reach - grip dropped" }
+          ] }
+      ]
+    },
+    "Jab": {
+      "Slot": "Primary",
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster", "Volume": 0.6 },
+        { "Type": "Notify", "Text": "jab (grab onto something with Use; Secondary lets go)" }
+      ]
+    },
+    "Guard": {
+      "Slot": "Secondary",
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "Guard", "SendToSelf": true },
+        { "Type": "Notify", "Text": "guard (while clinging, Secondary lets go instead)" }
+      ]
+    },
+    "Release": {
+      "Cooldown": { "Seconds": 0.2 },
+      "OnExecute": [
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "ReleaseGrip" },
+        { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Caster" },
+        { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+        { "Type": "Notify", "Text": "Let go" }
+      ]
+    }
+  }
+}

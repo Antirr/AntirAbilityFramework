@@ -1,0 +1,11 @@
+{
+  "$Doc": "Burnout from work done: fills the caster's Wear meter (worse the more hurt they are) and lands one A7_Burnout stack each time it fills. Keep it LAST in a block: Progress ends the block until the meter is full. The ability using it declares \"Vars\": { \"Wear\": { \"Max\": 1 } }.",
+  "Params": {
+    "Weight": 0.01
+  },
+  "Run": [
+    { "Progress": { "Var": "Wear", "Add": "Weight * (2 - Stat.Health / Stat.Health.Max)" } },
+    { "Select": "Self" },
+    { "Status": { "Id": "A7_Burnout", "Stacks": 1, "Seconds": 0, "Decay": 60 } }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Command"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "SetFaction", "Faction": "red" },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Caster", "Volume": 0.8 }
+  ]
+}

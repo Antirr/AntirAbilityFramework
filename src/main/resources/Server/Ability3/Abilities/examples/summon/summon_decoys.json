@@ -1,0 +1,25 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Summon"]},
+  "Cooldown": { "Seconds": 6.0 },
+  "OnExecute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 10 }, "Consume": true },
+    { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+    {
+      "Type": "SpawnConstruct",
+      "Count": "level",
+      "LifetimeSeconds": [20, 30, 45],
+      "Group": "decoys",
+      "GroupCap": 3,
+      "CapPolicy": "ReplaceOldest",
+      "Placement": "LookPoint",
+      "Range": 10.0,
+      "Reservoir": { "Value": 100, "Max": 100, "RatePerSecond": -4, "OnEmpty": "Despawn" },
+      "OnSpawn": [
+        { "Type": "SpawnParticle", "Particle": "Teleport", "Target": "Targets" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$Comment": "The other half of 'Where': an item that grants nothing by being carried, and teaches on USE. 'Where': 'Use' tells the sweep to leave this item alone entirely, and the item's own Interactions hand the ability over through LearnAbility. That grant is an EVENT, not a standing fact — reading the scroll teaches you the technique and dropping it afterwards does not untech it — which is exactly why it cannot be swept: a sweep that placed the grant would lift it again on the next inventory change.",
+
+  "TranslationProperties": {
+    "Name": "server.items.AAF_AbilityScroll.name",
+    "Description": "server.items.AAF_AbilityScroll.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Deco_Scroll.png",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "Quality": "Rare",
+
+  "AAF_Ability": {
+    "Where": "Use",
+
+    "$Comment_Id": "Left out on purpose, so the declaration lands under 'item:AAF_AbilityScroll' and the interaction below can find it without either of them restating an id.",
+
+    "DisplayName": "Ink Step",
+    "Tags": [ "Example" ],
+    "Moves": {
+      "Step": {
+        "Interaction": "Use",
+        "Do": [
+          { "PlayAnimation": "Cast" },
+          { "Warp": { "Distance": 6 } }
+        ]
+      }
+    }
+  },
+
+  "$Comment_Interactions": "LearnAbility with no 'Ability' of its own means 'whatever this item declares', which is what makes the 'Use' placement work without restating the derived id. Everything else about it is unchanged: it fails when the reader already knows the ability, so a 'Failed' branch can keep the item, and an Unlock gate is honoured unless 'Force' is set.",
+  "Interactions": {
+    "Use": {
+      "Interactions": [
+        { "Type": "LearnAbility", "Level": 1 }
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$Comment": "The second move button of the third kit. SLOTLESS on purpose — no Slot, so it addresses whatever the four slot keys last put the cursor on. This is what makes an ability authored with ordinary Primary/Secondary moves reachable from a kit whose slot keys are Ability1-3 and Use: the keys choose, the mouse fires.",
+
+  "$WhyItNamesBars": "IT NAMES THE SAME BARS THE SLOT KEYS DO, and leaving them off was the bug. A slotless Cast with no Bar reads the FOCUSED bar's selection, while a slot key carrying Bars resolves its bar from the owner's focus HISTORY without claiming focus — deliberately, so that cycling one layer cannot drag the other. The two answers agree only by luck: a kit whose slot keys had selected in Techniques while focus sat somewhere else left the mouse reading a bar nothing had ever selected in, and both buttons were simply dead.\n\nSo the mouse follows the layer the same way the keys do, by naming the same set and the same fallback. Press Ability1, and Secondary fires that ability's Secondary move; hold the layer key and press Ability1, and the cursor is in the utility bar and the CHORDED Secondary reads it there.",
+
+  "$WhyTheChord": "Because the cursor the plain mouse button reads is the TECHNIQUE bar's. A layered kit has two cursors, one per layer, and a mouse button that could only ever see one of them would make half the kit unreachable — the utility slot keys would select something the mouse could not fire. Holding the layer key is what says which of the two this press means, exactly as it does for the slot keys, and the chord carries no Slot for the same reason the root does not.",
+
+  "Type": "Cast",
+  "Input": "Secondary",
+  "Bars": [ "Techniques", "Techniques1" ],
+  "Bar": "Techniques",
+  "Chord": {
+    "Modifier": "Alt",
+    "Bars": [ "Utility", "Utility1" ],
+    "Bar": "Utility"
+  },
+  "AllowIndefiniteHold": true
+}

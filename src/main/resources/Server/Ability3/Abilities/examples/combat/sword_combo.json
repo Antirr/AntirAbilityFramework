@@ -1,0 +1,86 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Melee", "Physical"]},
+  "Cooldown": { "Seconds": 0.45 },
+  "Abstract": true,
+  "Combo": {
+    "WindowSeconds": 0.8,
+    "Stages": [
+      {
+        "Duration": 0.15,
+        "OnExecute": [
+          { "Type": "PlayAnimation", "ItemAnimations": "Longsword", "Animation": "SwingRight", "SendToSelf": true,
+            "ReturnAnimation": "Idle", "ClearAfter": 0.4 },
+          { "Type": "PlaySound", "Sound": "SFX_Sword_T1_Swing", "Target": "Caster" },
+          { "Type": "CameraShake", "Effect": "Unarmed_Swing_Horizontal", "Target": "Caster" },
+          {
+            "Type": "ForEachTarget",
+            "Query": { "Type": "Horizontal", "Direction": "ToRight", "Length": 40,
+                       "StartDistance": 0.1, "EndDistance": 2.8,
+                       "ExtendTop": 0.6, "ExtendBottom": 0.6,
+                       "YawStartOffset": -20, "TestLineOfSight": true },
+            "Actions": [
+              { "Type": "DealDamage", "Base": "6 + 2 * level", "Cause": "Physical",
+                "ImpactParticles": [ { "SystemId": "Impact_Sword_Basic" } ],
+                "ImpactSound": "SFX_Light_Melee_T1_Impact" },
+              { "Type": "Knockback", "Strength": 0.25 },
+              { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" }
+            ]
+          }
+        ],
+        "RecoverySeconds": 0.2
+      },
+      {
+        "Duration": 0.15,
+        "OnExecute": [
+          { "Type": "PlayAnimation", "ItemAnimations": "Longsword", "Animation": "SwingLeft", "SendToSelf": true,
+            "ReturnAnimation": "Idle", "ClearAfter": 0.4 },
+          { "Type": "PlaySound", "Sound": "SFX_Sword_T1_Swing", "Target": "Caster", "Pitch": 1.1 },
+          { "Type": "CameraShake", "Effect": "Unarmed_Swing_Horizontal", "Target": "Caster" },
+          {
+            "Type": "ForEachTarget",
+            "Query": { "Type": "Horizontal", "Direction": "ToLeft", "Length": 40,
+                       "StartDistance": 0.1, "EndDistance": 2.8,
+                       "ExtendTop": 0.6, "ExtendBottom": 0.6,
+                       "YawStartOffset": -20, "TestLineOfSight": true },
+            "Actions": [
+              { "Type": "DealDamage", "Base": "8 + 2 * level", "Cause": "Physical",
+                "ImpactParticles": [ { "SystemId": "Impact_Sword_Basic" } ],
+                "ImpactSound": "SFX_Light_Melee_T1_Impact" },
+              { "Type": "Knockback", "Strength": 0.25 },
+              { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" }
+            ]
+          }
+        ],
+        "RecoverySeconds": 0.2
+      },
+      {
+        "Duration": 0.25,
+        "OnExecute": [
+          { "Type": "PlayAnimation", "ItemAnimations": "Longsword", "Animation": "StabCharged", "SendToSelf": true,
+            "ReturnAnimation": "Idle", "ClearAfter": 0.5 },
+          { "Type": "PlaySound", "Sound": "SFX_Longsword_Special_Swing", "Target": "Caster" },
+          { "Type": "CameraShake", "Effect": "Unarmed_Swing_Horizontal", "Target": "Caster" },
+          {
+            "Type": "ForEachTarget",
+            "Query": { "Type": "Stab",
+                       "StartDistance": 0.1, "EndDistance": 3.2,
+                       "ExtendTop": 0.5, "ExtendBottom": 0.5,
+                       "ExtendLeft": 0.5, "ExtendRight": 0.5,
+                       "TestLineOfSight": true },
+            "Actions": [
+              { "Type": "DealDamage", "Base": "14 + 3 * level", "Cause": "Physical",
+                "ImpactParticles": [ { "SystemId": "Impact_Sword_Charged" } ],
+                "ImpactSound": "SFX_Sword_T2_Impact" },
+              { "Type": "Knockback", "Strength": 0.6, "Vertical": 0.3 },
+              { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+              { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Targets" }
+            ]
+          }
+        ],
+        "RecoverySeconds": 0.35
+      }
+    ]
+  }
+}

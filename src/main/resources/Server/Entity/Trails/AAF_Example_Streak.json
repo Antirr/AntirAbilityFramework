@@ -1,0 +1,11 @@
+{
+  "$Comment": "Example weapon ribbon for the fx_flourish ability. A Trail is a texture stretched between two edges along the node's path — Start is the leading edge and End the trailing one, so fading the alpha to zero on End is what makes the ribbon dissolve behind the swing rather than stopping dead. Reachable only through an interaction's Effects block: there is no trail-spawn packet, which is why the ability fires this with RunInteraction.",
+  "TexturePath": "Trails/Charged_Mace.png",
+  "LifeSpan": 6,
+  "Roll": 0,
+  "Start": { "Color": "rgba(#66ccff, 0.9)", "Width": 0.5 },
+  "End": { "Color": "rgba(#66ccff, 0.0)", "Width": 0.0 },
+  "LightInfluence": 0,
+  "Smooth": true,
+  "RenderMode": "BlendLinear"
+}

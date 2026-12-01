@@ -1,0 +1,82 @@
+{
+  "$Comment": "The gen-4 caster brain: a tap and a timed wind-up. Every ability id below is a gen-4 example in Server/Ability/Abilities/examples/npc, and every one of them is in AAF_Test_Caster's KitAbilities — an option naming an ability the role never granted scores fine and then refuses at the gate, which reads exactly like an NPC that has decided not to attack.",
+
+  "$ReadinessIsTheCast": "Every CastAbility option is paired with an AbilityReady condition naming the SAME ability, and that pairing is not belt-and-braces. AbilityReady builds the identical CastRequest the press will build and dispatches it as a PROBE through the same Resolve/Gate/Observe stages, so it answers with every framework gate and every host gate at once — including ones written after this file. Scored without it, an option is eventually picked for a cast that cannot happen, the action completes as a no-op, and the NPC spends its turn on nothing.",
+
+  "Type": "CombatActionEvaluator",
+  "TargetMemoryDuration": 10,
+  "CombatActionEvaluator": {
+    "RunConditions": [
+      {
+        "Type": "TimeSinceLastUsed",
+        "Curve": { "ResponseCurve": "Linear", "XRange": [0, 5] }
+      },
+      { "Type": "Randomiser", "MinValue": 0.85, "MaxValue": 1 }
+    ],
+    "MinRunUtility": 0.5,
+    "MinActionUtility": 0.05,
+    "AvailableActions": {
+      "SelectTarget": {
+        "Type": "SelectBasicAttackTarget",
+        "Description": "Select a target",
+        "Conditions": [
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 15] }
+          }
+        ]
+      },
+      "Bolt": {
+        "Type": "CastAbility",
+        "Description": "The tap: pressed and let go on the same tick, whenever it is off cooldown and the target is near",
+        "Target": "Hostile",
+        "Ability": "ai_bolt",
+        "WeightCoefficient": 1.3,
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_bolt" },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 10] }
+          },
+          { "Type": "TimeSinceLastUsed", "Curve": { "Type": "Switch", "SwitchPoint": 3 } }
+        ]
+      },
+      "ChargedSlam": {
+        "$Comment": "Target: Self is what makes the evaluator WAIT. A timed press with a self target stays the current action — the NPC visibly commits to the wind-up instead of continuing to choose — and the intent system completes the action when the hold ends. Any other target makes the same press fire-and-forget, which is right for a bolt drawn while backing away and wrong for a slam that is supposed to look like a decision.",
+        "$Tiers": "Two seconds crosses ai_slam's first two 0.8s steps and stops short of the third, so this lands at $Charge == 2. Raise it to 2.5 and it tops out; the ability needs no edit either way, which is the point of the ladder living in the ability and the commitment living here.",
+        "Type": "CastAbility",
+        "Description": "Two-second wind-up slam: favoured when hurt, deep into the fight, and against stronger targets",
+        "Target": "Self",
+        "Ability": "ai_slam",
+        "ChargeSeconds": 2.0,
+        "WeightCoefficient": 1.6,
+        "PostExecuteDistanceRange": [4, 7],
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_slam" },
+          { "Type": "OwnStatPercent", "Stat": "Health", "Curve": "ReverseLinear" },
+          {
+            "Type": "CombatTime",
+            "Curve": { "ResponseCurve": "Linear", "XRange": [0, 20] }
+          },
+          {
+            "Type": "TargetPowerRatio",
+            "Curve": { "ResponseCurve": "SimpleLogistic", "XRange": [0.5, 2.5] }
+          },
+          { "Type": "TimeSinceLastUsed", "Curve": { "Type": "Switch", "SwitchPoint": 10 } }
+        ]
+      }
+    },
+    "ActionSets": {
+      "Default": {
+        "BasicAttacks": {
+          "Attacks": ["Root_NPC_Goblin_Scrapper_Club_Attack"],
+          "Randomise": false,
+          "MaxRange": 2.5,
+          "Timeout": 0.5,
+          "CooldownRange": [1.0, 1.5]
+        },
+        "Actions": ["SelectTarget", "Bolt", "ChargedSlam"]
+      }
+    }
+  }
+}

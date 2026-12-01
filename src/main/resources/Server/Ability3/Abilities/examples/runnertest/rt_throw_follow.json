@@ -1,0 +1,19 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Throw-Follow",
+  "Description": "Runner test: a SEPARATE ability that references the entity you just threw (the same GrippedEntity). Within a few seconds of the throw, ONCE, blinks you ahead of that entity along its flight path - straight-up throw puts you above it, a flat throw out in front - and turns you to look right at it. No-op once the window lapses, after you've used it, or if you never threw anything - throw again to re-arm it.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Gripped", "Lead": 5.0, "Consume": true },
+      "Actions": [
+        { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+        { "Type": "Blink", "To": "Target", "Face": true },
+        { "Type": "ApplyEffect", "Effect": "AAF_FallImmune", "Target": "Caster", "DurationSeconds": 5 },
+        { "Type": "Notify", "Text": "Followed the throw!" }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "No fresh throw to follow - throw something first (the window is short and one-shot)." } ] }
+  ]
+}

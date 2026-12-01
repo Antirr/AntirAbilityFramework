@@ -1,0 +1,13 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Command"]},
+  "Cooldown": { "Seconds": 2.0 },
+  "OnExecute": [
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 6, "Filter": { "OwnedByCaster": true } },
+      "Actions": [ { "Type": "CaptureSummon" } ]
+    }
+  ]
+}

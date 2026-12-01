@@ -1,0 +1,171 @@
+{
+  "Group": "me.antir",
+  "Name": "AntirAbilityFramework",
+  "Version": "0.1.0",
+  "Description": "ECS-native, JSON + code ability framework (definitions are flyweights, state is primitives, execution is allocation-free).",
+  "Authors": [ { "Name": "Antir" } ],
+  "Main": "me.antir.abilityframework.AbilityFrameworkPlugin",
+  "ServerVersion": "*",
+  "IncludesAssetPack": true,
+  "SubPlugins": [
+    {
+      "Name": "Radial",
+      "Description": "The radial wheel: a generic pie menu with drill-in, paging, saved ordering and incremental redraw.",
+      "Main": "me.antir.abilityframework.builtin.radial.RadialModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "AbilityRadial",
+      "Description": "Ability-flavoured radials: the loadout bar, summons and state wheels, and the OpenRadial verb.",
+      "Main": "me.antir.abilityframework.builtin.ability.builtin.abilityradial.AbilityRadialModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Radial": "*",
+        "me.antir:Ability": "*",
+        "me.antir:Ability3": "*"
+      }
+    },
+    {
+      "Name": "Ability",
+      "Description": "The ability framework",
+      "Main": "me.antir.abilityframework.builtin.ability.AbilityModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Stance",
+      "Description": "Named sets of engine input overrides an entity can be put into: which root each key runs when the answer is not supposed to come from the hand.",
+      "Main": "me.antir.abilityframework.builtin.stance.StanceModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Witness",
+      "Description": "Hidden requirements earned by being on the receiving end of an ability: damage taken, effects applied, or a component it left still being worn.",
+      "Main": "me.antir.abilityframework.builtin.ability.builtin.witness.WitnessModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Ability": "*"
+      }
+    },
+    {
+      "Name": "Ability3",
+      "Description": "The ability runtime: books, loadouts, casts, constructs, projectiles, combat and NPC casting.",
+      "Main": "me.antir.abilityframework.builtin.ability3.AbilitiesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Ability7",
+      "Description": "The fused ability framework (docs/fused-design.md): hybrid input shell, keyed hook blocks, bytecode formulas, split modifier bake, owned entities as parts.",
+      "Main": "me.antir.abilityframework.builtin.ability7.Ability7Module",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Ability7Radial",
+      "Description": "Ability7-flavoured radials: the loadout and summons wheels, the mode and toggle wheels, and the OpenRadial op.",
+      "Main": "me.antir.abilityframework.builtin.ability7.builtin.abilityradial.Ability7RadialModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Radial": "*",
+        "me.antir:Ability7": "*"
+      }
+    },
+    {
+      "Name": "Ability7ProjectileCatch",
+      "Description": "Projectiles that reach a ProjectileCatch wearer's hitbox are caught: snapshotted where they touched, removed with their damage cancelled, and left hanging as a frozen copy with the same model.",
+      "Main": "me.antir.abilityframework.builtin.ability7.builtin.projectilecatch.Ability7ProjectileCatchModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Ability7": "*"
+      }
+    },
+    {
+      "Name": "Ability7SkillTrees",
+      "Description": "Skill trees and ability7, both ways: node effects and gates over ability7 abilities, Mirror nodes reading an ability's level, the skill-tree ops for ability7 hooks, and a re-sweep whenever an ability is learned or levels.",
+      "Main": "me.antir.abilityframework.builtin.ability7.builtin.skilltree.Ability7SkillTreesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Ability7": "*",
+        "me.antir:SkillTrees": "*"
+      }
+    },
+    {
+      "Name": "SkillTrees",
+      "Description": "Multi-parent skill DAGs with ranked nodes, gates and point pools.",
+      "Main": "me.antir.abilityframework.builtin.skillTree.SkillTreesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Ability3": "*"
+      }
+    },
+    {
+      "Name": "AbilitySkillTrees",
+      "Description": "The skill-tree verbs an ability file may use: GrantSkillTree, RevokeSkillTree, UnlockSkillTreeNode and GiveSkillTreePoints.",
+      "Main": "me.antir.abilityframework.builtin.ability.builtin.skilltree.AbilitySkillTreesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false,
+      "OptionalDependencies": {
+        "me.antir:Ability": "*",
+        "me.antir:SkillTrees": "*"
+      }
+    },
+    {
+      "Name": "Attributes",
+      "Description": "JSON-driven progression attributes layered over the engine's entity stats.",
+      "Main": "me.antir.abilityframework.builtin.attributes.AttributesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Archetypes",
+      "Description": "Class / race / technique archetype membership and archetype XP.",
+      "Main": "me.antir.abilityframework.builtin.archetype.ArchetypesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Titles",
+      "Description": "Titles, synergies, tags and nameplate contribution.",
+      "Main": "me.antir.abilityframework.builtin.titles.TitlesModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "ItemExtensions",
+      "Description": "A second asset store over Item/Items reading each item's inline Extensions block.",
+      "Main": "me.antir.abilityframework.builtin.itemExtension.ItemExtensionsModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "EffectExtensions",
+      "Description": "Sidecar store adding stacks and identity to engine entity effects.",
+      "Main": "me.antir.abilityframework.builtin.effectExtension.EffectExtensionsModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Forging",
+      "Description": "Forge stations and item forging.",
+      "Main": "me.antir.abilityframework.builtin.forge.ForgingModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    },
+    {
+      "Name": "Minigame",
+      "Description": "Generic timing-minigame engine driven off inbound interaction packets.",
+      "Main": "me.antir.abilityframework.builtin.minigame.MinigameModule",
+      "ServerVersion": "*",
+      "IncludesAssetPack": false
+    }
+  ]
+}

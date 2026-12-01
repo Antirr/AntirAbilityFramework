@@ -1,0 +1,28 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Hold", "Defense"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "RecoverySeconds": 0.5,
+  "Abstract": true,
+  "Execute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 } },
+    {
+      "Type": "Channeled",
+      "Duration": 0,
+      "IntervalSeconds": 1.0,
+      "OnStart": [
+        { "Type": "PlayAnimation", "Animation": "Guard", "SendToSelf": true, "ClearOnFinish": false },
+        { "Type": "SpawnParticle", "Particle": "Shield_Block", "Target": "Self", "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Block", "Target": "Self", "Volume": 0.8 }
+      ],
+      "OnTick": [ {
+        "Type": "If",
+        "If": { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 2 } },
+        "Then": [ { "Type": "ApplyCost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 2 } } ],
+        "Else": [ { "Type": "EndCast", "Complete": true } ]
+      } ]
+    },
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 }, "Consume": true },
+    { "Type": "StopAnimation", "SendToSelf": true }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "$Doc": "A simpler port of ArcaneContent's combat decks, played like a native weapon. Everything here is the player's to build from the cards they own (/a7 deck, /a7 card, /a7 special). TAP Primary: the next card of the Light deck. HOLD Primary (only while the Charged slot has a card: Charge.Optional; with it empty Primary is a plain instant tap): the windup, then the Charged card on release (Charge 1), or at full power after Wound (Charge 2). No charge bar (Charge.Hud false): the windup pose is the tell, as on a native weapon. PATTERNS: when your recent presses (L = tap, H = hold, each within Specials.Within of the last) end in a pattern's keys, its card plays in place of that press; the binder rebinds after every press, so the client already plays the special's swing at the release. Tap = token L, hold = token H (Charge.Token). A special leaves its own C<slot> token, so a pattern can follow it (C0 L). The client picks and plays every swing at the release; the server then runs that card's Play move in this move's place, at the card's level, carrying Charge. Learning this ability teaches the starter cards.",
+  "TranslationProperties": {
+    "Name": "server.ability7.abilities.A7_Combat_Cards.name",
+    "Description": "server.ability7.abilities.A7_Combat_Cards.description"
+  },
+  "Labels": ["Combat", "Combat.Melee"],
+  "MaxLevel": 1,
+  "Progression": {
+    "OnLearned": [
+      { "Learn": "A7_Card_Jab" },
+      { "Learn": "A7_Card_Hook" },
+      { "Learn": "A7_Card_Uppercut" },
+      { "Learn": "A7_Card_Backfist" },
+      { "Learn": "A7_Card_Charged_Smash" },
+      { "Learn": "A7_Card_Heavy_Cleave" },
+      { "Learn": "A7_Card_Rising_Dragon" },
+      { "Learn": "A7_Card_Tornado_Kick" }
+    ]
+  },
+  "Moves": {
+    "Strike": {
+      "Input": "Primary",
+      "Token": "L",
+      "Chain": { "Deck": "Light", "Size": 4, "Default": ["A7_Card_Jab", "A7_Card_Hook", "A7_Card_Uppercut"], "Within": 1.0 },
+      "Charge": {
+        "Stages": {
+          "Held":  { "Time": 0.18,
+                     "Chain": { "Deck": "Charged", "Size": 1, "Default": ["A7_Card_Charged_Smash"] } },
+          "Wound": { "Time": 0.45, "MoveSpeed": 0.6,
+                     "Animation": { "Id": "SwingDownCharging", "Set": "Mace" },
+                     "Chain": { "Deck": "Charged", "Size": 1, "Default": ["A7_Card_Charged_Smash"] },
+                     "OnReach": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Charge" },
+                                  { "ScreenShake": { "Effect": "Impact_Light", "Audience": "Self", "Intensity": 0.25 } } ] }
+        },
+        "HoldAnimation": { "Id": "SwingDownCharging", "Set": "Mace" },
+        "Hang": true,
+        "MinStages": 0,
+        "Undercharged": "Fire",
+        "Optional": true,
+        "Hud": false,
+        "Token": "H"
+      }
+    }
+  },
+  "Specials": {
+    "Size": 3,
+    "Within": 1.2,
+    "MinKeys": 2,
+    "Default": [
+      { "Keys": "L L H", "Card": "A7_Card_Rising_Dragon" },
+      { "Keys": "H L", "Card": "A7_Card_Tornado_Kick" }
+    ]
+  }
+}

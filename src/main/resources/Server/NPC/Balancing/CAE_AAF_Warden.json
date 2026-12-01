@@ -1,0 +1,139 @@
+{
+  "$Comment": "The gen-4 warden brain: it puts something in the world and then reads the world back. Everything below hangs off two questions the other two example evaluators never ask — 'is my construct standing' (ConstructActive) and 'am I inside it' (InsideArea) — and the answers come from the construct's own Area sweep, not from anything the cast remembered.",
+
+  "$StanceIsTwoOptions": "GoHeavy and GoQuick are one decision written twice, and each carries an AbilityState condition asking what stance it is ALREADY in. That guard is not politeness: SetAbilityState runs the stance's OnExit and OnEnter every time it fires, so an unguarded option re-arms the same stance on every scoring pass and the NPC plays the entry cue forever. The pair is also why the guard cannot be one option with an inverted condition — arming Heavy and arming Quick are different actions, and an evaluator picks actions.",
+
+  "$Settling": "MinAgeSeconds 3 on the InsideArea reads. An Area sweeps from the moment of the spawn, so on the birth tick the warden is standing inside a shell that is still being built — and a stance armed off that answer flips straight back a tick later when the sweep settles. Three seconds is the shortest delay that reads clean.",
+
+  "Type": "CombatActionEvaluator",
+  "TargetMemoryDuration": 12,
+  "CombatActionEvaluator": {
+    "RunConditions": [
+      {
+        "Type": "TimeSinceLastUsed",
+        "Curve": { "ResponseCurve": "Linear", "XRange": [0, 4] }
+      }
+    ],
+    "MinRunUtility": 0.5,
+    "MinActionUtility": 0.05,
+    "AvailableActions": {
+      "SelectTarget": {
+        "Type": "SelectBasicAttackTarget",
+        "Description": "Select a target",
+        "Conditions": [
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 18] }
+          }
+        ]
+      },
+      "RaiseWard": {
+        "$Comment": "The ConstructActive read inverted to zero is what stops the warden re-raising a dome it is already standing in. The ability's own Cap 1 / ReplaceOldest would keep the world tidy either way, but the NPC would still spend a turn a cooldown on replacing its own cover — a cap is a world rule and this is a decision.",
+        "Type": "CastAbility",
+        "Description": "Raise the dome, but only when one is not already standing",
+        "Target": "Self",
+        "Ability": "ai_ward",
+        "WeightCoefficient": 1.8,
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_ward" },
+          {
+            "Type": "ConstructActive",
+            "Construct": "Test_Dome",
+            "Owner": "Self",
+            "Range": 40,
+            "TrueValue": 0,
+            "FalseValue": 1
+          },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 12] }
+          }
+        ]
+      },
+      "GoHeavy": {
+        "Type": "SetAbilityState",
+        "Description": "Inside its own ward: arm the Heavy slam stance",
+        "Target": "Self",
+        "Ability": "ai_slam",
+        "State": "Heavy",
+        "WeightCoefficient": 2.5,
+        "Conditions": [
+          { "Type": "AbilityState", "Of": "Self", "Ability": "ai_slam", "State": "Quick" },
+          {
+            "Type": "InsideArea",
+            "Of": "Self",
+            "Owner": "Self",
+            "Construct": "Test_Dome",
+            "Range": 40,
+            "MinAgeSeconds": 3
+          }
+        ]
+      },
+      "GoQuick": {
+        "Type": "SetAbilityState",
+        "Description": "Ward gone or left behind: back to the Quick slam stance",
+        "Target": "Self",
+        "Ability": "ai_slam",
+        "State": "Quick",
+        "WeightCoefficient": 2.5,
+        "Conditions": [
+          { "Type": "AbilityState", "Of": "Self", "Ability": "ai_slam", "State": "Heavy" },
+          {
+            "Type": "InsideArea",
+            "Of": "Self",
+            "Owner": "Self",
+            "Construct": "Test_Dome",
+            "Range": 40,
+            "TrueValue": 0,
+            "FalseValue": 1
+          }
+        ]
+      },
+      "Slam": {
+        "$Comment": "2.4 seconds is exactly ai_slam's three 0.8s steps, so this one tops the ladder out at $Charge == 3 — and in the Heavy stance the same press is a wider, harder hit for no change here. The stance does the scaling; this option only decides when to commit.",
+        "Type": "CastAbility",
+        "Description": "Full-ladder slam once the target is inside the ward with it",
+        "Target": "Self",
+        "Ability": "ai_slam",
+        "ChargeSeconds": 2.4,
+        "WeightCoefficient": 1.6,
+        "PostExecuteDistanceRange": [3, 6],
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_slam" },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 7] }
+          },
+          { "Type": "TimeSinceLastUsed", "Curve": { "Type": "Switch", "SwitchPoint": 9 } }
+        ]
+      },
+      "Bolt": {
+        "Type": "CastAbility",
+        "Description": "The filler between wards and slams",
+        "Target": "Hostile",
+        "Ability": "ai_bolt",
+        "WeightCoefficient": 1.0,
+        "Conditions": [
+          { "Type": "AbilityReady", "Ability": "ai_bolt" },
+          {
+            "Type": "TargetDistance",
+            "Curve": { "ResponseCurve": "SimpleDescendingLogistic", "XRange": [0, 10] }
+          },
+          { "Type": "TimeSinceLastUsed", "Curve": { "Type": "Switch", "SwitchPoint": 3 } }
+        ]
+      }
+    },
+    "ActionSets": {
+      "Default": {
+        "BasicAttacks": {
+          "Attacks": ["Root_NPC_Goblin_Scrapper_Club_Attack"],
+          "Randomise": false,
+          "MaxRange": 2.5,
+          "Timeout": 0.5,
+          "CooldownRange": [1.5, 2.5]
+        },
+        "Actions": ["SelectTarget", "RaiseWard", "GoHeavy", "GoQuick", "Slam", "Bolt"]
+      }
+    }
+  }
+}

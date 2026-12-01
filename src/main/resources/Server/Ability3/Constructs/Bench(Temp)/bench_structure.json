@@ -1,0 +1,18 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 1,
+  "LifetimeSeconds": 300.0,
+  "Area": {
+    "Shape": { "Type": "Sphere", "Radius": 4.0 },
+    "SnapshotIntervalSeconds": 0.25,
+    "IncludeOwner": true,
+    "OnEnter": [ { "Type": "BenchCount", "Counter": "area_enters" } ],
+    "OnLeave": [ { "Type": "BenchCount", "Counter": "area_leaves" } ]
+  },
+  "BlockStructure": {
+    "Shape": { "Type": "SphereShell", "Radius": 2.5 },
+    "Block": "Rock_Stone_Aqua",
+    "RestoreOnEnd": true
+  },
+  "OnExpire": [ { "Type": "BenchCount", "Counter": "expiries" } ]
+}

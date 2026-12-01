@@ -1,0 +1,27 @@
+{
+  "$Comment": "THE THIRD AXIS OF AIMING: where the structure is PUT, as opposed to which way its figures face (Test_Dome2) or which way it forms (Test_Dome). All three are separate on purpose, and this one has always existed — it is the Spawn verb's At, not anything the structure knows about.",
+
+  "$No_construct_of_its_own": "There is deliberately no Test_Dome3.json beside the other two, so /ability spawn Test_Dome3 will not find one. Placement lives on the ABILITY: a construct cannot offset itself, because it has no caster to offset FROM — by the time it is ticking, the spawn that placed it is over. Which is also why this reuses Test_Dome unchanged: nothing about the dome differs, only where the ability drops it.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 25 }
+  },
+
+  "Execute": [
+    {
+      "$Comment_At": "The look WALK, not a point at Range along the ray. Aiming down a line and taking the far end is wrong the moment anything is in the way — the dome appears inside the wall, through the floor, or on the far side of a window. So the ray is stepped a third of a block at a time and what it does about solid blocks is authored here:\n\n  · Pierce 2 — a run of at most two CONSECUTIVE solid blocks may be passed through. A pane or a thin wall is transparent to placement; a hillside is not. Consecutive is the whole of it, so two separate walls do not add up.\n  · Backoff 1 — how far to step back from a run too thick to pass, so the dome lands in FRONT of the wall rather than inside its first block.\n  · Clearance 3 — how much air the dome needs where it lands, which is why a ray that meets the ground puts it ON the ground rather than in it.",
+      "Spawn": {
+        "Construct": "#Test_Dome",
+        "Set": { "Radius": "5 + Level", "Life": 25 },
+        "At": { "Look": { "Range": 16, "Pierce": 2, "Backoff": 1, "Clearance": 3 } }
+      }
+    },
+    {
+      "$Comment_Offset": "The other half of the vocabulary, shown but not used above: At also takes an Offset in the caster's own frame — Forward, Up and Right — and the two compose. \"At\": { \"Look\": { \"Range\": 16 }, \"Offset\": { \"Up\": 4 } } lands the dome down the ray and then lifts it four blocks. Right is deliberately FLATTENED, so a flanking offset does not swing under the caster's feet when they look down.",
+      "Notify": { "Text": "Dome raised down your aim", "Secondary": "16 blocks out, or against whatever stopped the ray",
+                  "Style": "Success" }
+    }
+  ]
+}

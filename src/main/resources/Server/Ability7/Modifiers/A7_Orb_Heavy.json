@@ -1,0 +1,17 @@
+{
+  "$Doc": "Sample modifier: more damage per stack, a bigger blast, and an extra block injected into the Cast move's OnActivate after Blast.",
+  "TranslationProperties": { "Name": "server.ability7.modifiers.A7_Orb_Heavy.name" },
+  "TargetLabels": ["Technique.Orb"],
+  "MaxStacks": 5,
+  "Params": {
+    "Damage": { "More": "0.1 * Stacks" },
+    "Radius": { "Add": 1 }
+  },
+  "Moves": {
+    "Cast": {
+      "OnActivate": {
+        "Echo": { "After": "Blast", "Run": [ { "Sound": "SFX_Skeleton_Mage_Spellbook_Impact" } ] }
+      }
+    }
+  }
+}

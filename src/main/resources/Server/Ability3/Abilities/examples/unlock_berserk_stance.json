@@ -1,0 +1,27 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Toggle", "Stance"]},
+  "Cooldown": { "Seconds": 0.5 },
+
+  "States": {
+    "Normal": {
+      "OnExecute": [
+        { "Type": "ChangeState", "State": "Berserk" }
+      ]
+    },
+    "Berserk": {
+      "Unlock": [
+        { "Type": "AbilityLevel", "Ability": "strike", "AtLeast": 3 }
+      ],
+      "OnEnter": [
+        { "Type": "Notify", "Text": "BERSERK!", "Secondary": "Mastery unlocked", "Style": "Warning" },
+        { "Type": "SpawnParticle", "Particle": "Potion_Health_Implosion", "Target": "Self", "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable", "Target": "Self" }
+      ],
+      "OnExecute": [
+        { "Type": "Notify", "Text": "Calming down.", "Style": "Default" },
+        { "Type": "ChangeState", "State": "Normal" }
+      ]
+    }
+  }
+}

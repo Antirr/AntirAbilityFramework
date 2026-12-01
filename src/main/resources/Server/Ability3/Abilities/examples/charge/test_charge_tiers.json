@@ -1,0 +1,45 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Test"]},
+  "Params": {
+    "Radius": [2.5]
+  },
+  "Cooldown": { "Seconds": 1.0 },
+  "Execute": [
+    { "Type": "Chargeable", "MinSeconds": 0.15, "MaxSeconds": 2.0 },
+    {
+      "Type": "If",
+      "If": { "Type": "Charge", "AtLeast": 0.8 },
+      "Then": [
+        { "Type": "DebugLog", "Message": "Charge-tier smoke: FULL tier (fraction >= 0.8) - big anim/vfx" },
+        { "Type": "PlayAnimation", "Animation": "SwingDown", "ItemAnimations": "Longsword", "SendToSelf": true },
+        { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 1.5 },
+        { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" },
+        { "Type": "CameraShake", "Effect": "Mace_Explode", "Target": "Caster" }
+      ],
+      "Else": [
+        {
+          "Type": "If",
+          "If": { "Type": "Charge", "AtLeast": 0.4 },
+          "Then": [
+            { "Type": "DebugLog", "Message": "Charge-tier smoke: MID tier (0.4 - 0.8) - medium anim/vfx" },
+            { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+            { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 0.7 },
+            { "Type": "PlaySound", "Sound": "SFX_Effect_Burn_World", "Target": "Self", "Volume": 0.8 }
+          ],
+          "Else": [
+            { "Type": "DebugLog", "Message": "Charge-tier smoke: LOW tier (under 0.4) - fizzle" },
+            { "Type": "SpawnModelParticle", "Particle": "Potion_Stamina_Burst", "Target": "Self", "YOffset": 1.0 }
+          ]
+        }
+      ]
+    },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": "@Radius" },
+      "Actions": [
+        { "Type": "DealDamage", "Base": 6.0, "Cause": "Physical", "ChargeScale": true }
+      ]
+    }
+  ]
+}

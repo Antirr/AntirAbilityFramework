@@ -1,0 +1,10 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Command"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "ExpandSummonCapacity", "Ability": "summon_plain", "Amount": 1, "Max": 4 },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Caster", "Volume": 0.8 }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "Type": "SocketableAbility",
+  "DisplayName": "Modable Strike",
+  "Description": "Socketable melee strike (2 sockets). mod_split = two swings at half damage, mod_electric = lightning rider on every hit, mod_radius = longer reach.",
+  "Tags": {
+    "Ability": ["Melee", "Physical", "Modable"]
+  },
+  "Sockets": 2,
+  "Params": {
+    "Count": [1],
+    "Damage": [8.0],
+    "Size": [2.5],
+    "Electric": [0.0]
+  },
+  "Cooldown": { "Seconds": 1.2 },
+  "OnExecute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 }, "Consume": true },
+    { "Type": "Repeat", "Count": "@Count", "IntervalSeconds": 0.35, "Actions": [
+      { "Type": "PlayAnimation", "ItemAnimations": "Default", "Animation": "SwingRight", "SendToSelf": true,
+        "ReturnAnimation": "Idle", "ClearAfter": 0.3 },
+      { "Type": "PlaySound", "Sound": "SFX_Unarmed_Swing", "Target": "Caster" },
+      { "Type": "CameraShake", "Effect": "Unarmed_Swing_Horizontal", "Target": "Caster" },
+      {
+        "Type": "ForEachTarget",
+        "Query": { "Type": "Ray", "Distance": "@Size", "HitRadius": 1.2, "Shape": "Cylinder", "MaxTargets": 3 },
+        "Actions": [
+          { "Type": "DealDamage", "Base": "@Damage", "Cause": "Physical",
+            "ImpactParticles": [ { "SystemId": "Impact_Unarmed" } ],
+            "ImpactSound": "SFX_Unarmed_Impact" },
+          { "Type": "Knockback", "Strength": 0.35, "Vertical": 0.15 },
+          { "Type": "If", "If": { "Type": "Value", "Value": "@Electric", "AtLeast": 1 }, "Then": [
+            { "Type": "DealDamage", "Base": "@Electric", "Cause": "Elemental" },
+            { "Type": "SpawnParticle", "Particle": "Lightning", "Target": "Targets", "YOffset": 1.0 }
+          ] }
+        ]
+      }
+    ] }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "Interactions": [
+    "AAF_ForgeHammer"
+  ],
+  "RequireNewClick": true,
+  "ClickQueuingTimeout": 0.3,
+  "Cooldown": { "Id": "AAF_ForgeSwing", "Cooldown": 0.75, "ClickBypass": false }
+}

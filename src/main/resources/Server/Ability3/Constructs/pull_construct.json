@@ -1,0 +1,21 @@
+{
+  "Type": "Construct",
+  "$Comment": "PROTOTYPE - Entity-tool-style carrier. Steered by FollowLook (transform-driven, DistanceData 'PullDist' = the scroll-wheel reel), and every pulse Pin freezes + ABSOLUTE-places nearby non-player entities at their captured offset - the BuilderToolSetEntityTransform channel, no velocity/spring. Spawned controlled by test_pull_construct.",
+  "LifetimeSeconds": 120.0,
+  "Model": "Arcane_Blue_Orb",
+  "HitBox": 1.0,
+  "Behaviors": [
+    { "Type": "FollowLook", "Always": true, "Distance": 8.0, "Smoothing": 14.0, "LaunchSpeed": 0.0, "DriftSpeed": 0.0, "DistanceData": "PullDist" }
+  ],
+  "OnTick": {
+    "IntervalSeconds": 0.05,
+    "Actions": [
+      { "Type": "Pin", "Radius": 4.0, "ReelSpeed": 3.0, "ReelRamp": 6.0, "HoldRadius": 0.8, "Smoothing": 9.0, "Vary": 0.4 }
+    ]
+  },
+  "OnExpire": [
+    { "Type": "Unpin" },
+    { "Type": "SpawnParticle", "Particle": "VoidImpact", "Target": "Self", "Scale": 1.0 },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Self" }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$Comment": "The four verbs that move a body and move an object, in one cast. Read it as the answer to two questions: what is the difference between a launch, a shove and an arrival, and why is taking an item a verb rather than a cost.",
+
+  "MaxLevel": 3,
+  "Tags": { "Ability": [ "Example", "Mobility" ] },
+
+  "Params": {
+    "Reach": [ 8, 11, 14 ],
+    "Shove": [ 5, 7, 9 ]
+  },
+
+  "Resources": {
+    "Stat": { "Stat": "Stamina", "Amount": 10 },
+    "Cooldown": { "Duration": 6 }
+  },
+
+  "Execute": [
+    { "$Comment": "THE LAUNCH. ApplyVelocity writes the physics velocity itself, in the units the engine moves things in — so Forward and Up are on the same scale and a pair of numbers can be reasoned about. Flat levels the forward so the dash carries the same distance whoever is staring at the sky. Resistance is the client-simulated decay that makes it a slide rather than a shunt; without it default physics eats it at the default rate. Mode Set means Set: the zeroing goes out first, so a dash out of a long fall travels exactly as far as one from standing.",
+      "ApplyVelocity": { "Forward": 18, "Up": 2, "Flat": true, "Mode": "Set",
+                         "Resistance": { "Ground": 0.9, "Air": 0.97, "Threshold": 2 } } },
+
+    { "Windup": 0.4 },
+
+    { "$Comment": "THE ARRIVAL. Teleport takes the same At and Facing a Spawn does, so a blink down the crosshair inherits the whole ray walk: Pierce passes a pane but not a hill, Backoff lands in front of a wall rather than inside its first block, Clearance puts it ON the floor. That is the difference from the launch above — a velocity is resolved by physics and stops at what is in the way, an arrival simply IS, which is the only way to land the far side of something.",
+      "Teleport": { "At": { "Look": { "Range": "@Reach", "Pierce": 2, "Backoff": 1, "Clearance": 2 } } } },
+
+    { "Query": { "Sphere": { "Radius": 4 } } },
+    { "ForEach": { "Take": "Entities", "Do": [
+        { "$Comment": "THE SHOVE. Knockback is the damage pipeline's lease — away from the caster, gravity-arced, and reduced by whatever knockback resistance the victim has. That is right for a blow landing and wrong for a dash, which is the whole reason the two are separate verbs.",
+          "Knockback": { "Strength": "@Shove", "Vertical": 2 } },
+
+        { "$Comment": "And the same verb with no At at all, which is a turn in PLACE: nobody moves, the caster just snaps to look at whatever the sweep found. In a loop the last one wins, which is what a lock-on should do with a crowd. From Target means from where the turning entity is towards the seeded victim — the one direction a Facing can name that a fixed angle cannot.",
+          "Teleport": { "Facing": { "From": "Target" } } }
+      ] } },
+
+    { "$Comment": "THE GOODS. Count is a value, which is most of why this is a verb rather than a RunCommand into /give — the yield scales with level, and a command could not say that. Item names are checked at LOAD, so a typo fails the file rather than quietly handing out nothing.",
+      "GiveItem": { "Item": "Rock_Stone", "Count": "1 + Level" } },
+
+    { "$Comment": "And its other end, on the far side of the work rather than in the Resources block above. A cost is hoisted to the activation gate and has already been spent by the time anything runs, so a reagent burned only when the cast actually did something cannot be one. Partial is left out, so a take of two that finds one takes neither.",
+      "TakeItem": { "Item": "Soil_Dirt", "Count": 2 } }
+  ]
+}

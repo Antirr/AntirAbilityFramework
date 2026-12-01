@@ -1,0 +1,18 @@
+{
+  "$Comment": "The three client behaviours an ability CANNOT broadcast for itself, in one interaction. Trails ride only the interaction packet; Particles/FirstPersonParticles are shipped together so the CLIENT picks by camera, which is the one place that question can be answered honestly; CameraEffect completes the hit. An ability reaches all of it with { \"RunInteraction\": \"AAF_Example_SwingFx\" }. RunTime is how long the client holds the effects for — the ability does not wait for it.",
+  "Type": "Simple",
+  "RunTime": 0.3,
+  "Effects": {
+    "Trails": [
+      { "TrailId": "AAF_Example_Streak", "TargetEntityPart": "PrimaryItem", "TargetNodeName": "Handle",
+        "RotationOffset": { "Yaw": 0, "Pitch": 0, "Roll": 90 } }
+    ],
+    "Particles": [
+      { "SystemId": "Impact_Fire", "TargetEntityPart": "PrimaryItem", "Scale": 0.8 }
+    ],
+    "FirstPersonParticles": [
+      { "SystemId": "Impact_Fire", "TargetEntityPart": "PrimaryItem", "Scale": 0.5 }
+    ],
+    "CameraEffect": "Impact_Light"
+  }
+}

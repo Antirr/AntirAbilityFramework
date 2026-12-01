@@ -1,0 +1,17 @@
+{
+  "$Comment": "Reverse of Aaf_Dissolve — a dissolve-IN (materialize) played by the Aaf_Reform entity effect after the flash teleport. Same shader as the dissolve-out, but the AnimationRange sweep runs backwards (1 -> 0) so the model reassembles instead of fading away, with the easing mirrored (QuartOut -> QuartIn). NOTE: the engine SwitchTo enum has no 'Appear' value (only Disappear/PostColor/Distortion/Transparency); reversing the AnimationRange is how you run a Disappear effect in reverse. EffectDirection stays BottomUp so it's a clean time-reverse of the dissolve rather than a doubly-flipped one.",
+  "SwitchTo": "Disappear",
+  "EffectDirection": "BottomUp",
+  "AnimationDuration": 0.8,
+  "AnimationRange": { "X": 1.0, "Y": 0.0 },
+  "HighlightColor": "#8fe6ff",
+  "HighlightThickness": 4.0,
+  "UseBloomOnHighlight": true,
+  "UseProgessiveHighlight": true,
+  "NoiseScale": { "X": 30.0, "Y": 30.0 },
+  "NoiseScrollSpeed": { "X": 0.0, "Y": 1.5 },
+  "PostColor": "#8fe6ff",
+  "PostColorOpacity": 0.6,
+  "LoopOption": "PlayOnce",
+  "CurveType": "QuartIn"
+}

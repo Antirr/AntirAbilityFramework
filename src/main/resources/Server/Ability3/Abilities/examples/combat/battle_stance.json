@@ -1,0 +1,25 @@
+{
+  "Type": "Ability",
+  "Tags": {"Ability": ["Toggle", "Stance"]},
+  "Cooldown": { "Seconds": 0.5 },
+  "Abstract": true,
+  "States": {
+    "Off": {
+      "OnExecute": [
+        { "Type": "ApplyCost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 } },
+        { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+        { "Type": "SpawnModelParticle", "Particle": "Potion_Stamina_Burst", "Target": "Self", "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable", "Target": "Self", "Volume": 0.8 },
+        { "Type": "ChangeState", "State": "On" }
+      ]
+    },
+    "On": {
+      "OnExecute": [
+        { "Type": "SpawnModelParticle", "Particle": "Potion_Health_Implosion", "Target": "Self", "Scale": 0.8, "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "ChangeState", "State": "Off" }
+      ]
+    }
+  }
+}

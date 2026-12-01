@@ -1,0 +1,7 @@
+{
+  "Type": "Variant",
+  "Reference": "Wolf_Black",
+  "Modify": {
+    "FlockArray": []
+  }
+}

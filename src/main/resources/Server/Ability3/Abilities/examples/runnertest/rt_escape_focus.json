@@ -1,0 +1,22 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Escape Focus",
+  "Description": "Runner test: a SUSPENDING escape (0.8s windup) castable while Held/Thrown because it is tagged Escape - restraint is a lock the grip installs on its victim, and a lock exempts the escape tag. Compare with rt_blocked, which carries no Escape tag and stays locked.",
+  "Tags": { "Ability": ["RunnerTest", "Escape"] },
+  "Band": "ActiveState",
+  "Cooldown": { "Seconds": 2.0 },
+  "WindupSeconds": 0.8,
+  "OnWindupStart": [
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+    { "Type": "Notify", "Text": "Focusing escape..." }
+  ],
+  "RecoverySeconds": 0.3,
+  "OnExecute": [
+    { "Type": "StopRunners", "Lanes": ["Held", "Thrown"], "Band": "External" },
+    { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Caster" },
+    { "Type": "RemoveEffect", "Effect": "AAF_Thrown", "Target": "Caster" },
+    { "Type": "ApplyVelocity", "Forward": 0, "Target": "Caster", "Mode": "Set" },
+    { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Caster", "YOffset": 1.0, "Color": "gold" },
+    { "Type": "Notify", "Text": "Escape burst!" }
+  ]
+}

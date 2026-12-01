@@ -1,0 +1,38 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Melee", "Physical"]},
+  "Cooldown": { "Seconds": 6.0 },
+  "Unlock": [
+    { "Type": "AbilityLevel", "Ability": "strike", "AtLeast": 3 }
+  ],
+
+  "OnExecute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 10 }, "Consume": true },
+    { "Type": "PlayAnimation", "ItemAnimations": "Default", "Animation": "SwingRight", "SendToSelf": true,
+      "ReturnAnimation": "Idle", "ClearAfter": 0.42 },
+    { "Type": "PlaySound", "Sound": "SFX_Unarmed_Swing", "Target": "Caster" },
+    { "Type": "CameraShake", "Effect": "Unarmed_Swing_Horizontal", "Target": "Caster" },
+    {
+      "Type": "ForEachTarget",
+      "Query": {
+        "Type": "Horizontal",
+        "Direction": "ToRight",
+        "Length": 30,
+        "StartDistance": 0.1,
+        "EndDistance": 3.0,
+        "ExtendTop": 0.6,
+        "ExtendBottom": 0.6,
+        "YawStartOffset": -15,
+        "TestLineOfSight": true
+      },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "10 + 4 * level", "Cause": "Physical",
+          "ImpactParticles": [ { "SystemId": "Impact_Unarmed" } ],
+          "ImpactSound": "SFX_Unarmed_Impact" },
+        { "Type": "Knockback", "Strength": 0.6, "Vertical": 0.25 },
+        { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "Type": "Ability",
+  "Abstract": true,
+  "MaxLevel": 5,
+  "Tags": {"Ability": ["Summon"]},
+  "Cooldown": { "Seconds": 8.0, "Charges": 1 },
+  "Params": {
+    "Role": "Summon_Wolf_Black",
+    "Group": "summon",
+    "GroupCap": 2,
+    "Expandable": false,
+    "CapPolicy": "ReplaceOldest",
+    "Placement": "Caster",
+    "SpawnDistance": 2.0,
+    "LeashRange": 24.0,
+    "OnOwnerDeath": "Desummon",
+    "CaptureThreshold": -1,
+    "LifetimeSeconds": 0
+  },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+    {
+      "Type": "SummonNpc",
+      "Role": "@Role",
+      "Group": "@Group",
+      "GroupCap": "@GroupCap",
+      "Expandable": "@Expandable",
+      "CapPolicy": "@CapPolicy",
+      "Placement": "@Placement",
+      "SpawnDistance": "@SpawnDistance",
+      "LeashRange": "@LeashRange",
+      "OnOwnerDeath": "@OnOwnerDeath",
+      "Toggle": true,
+      "CaptureThreshold": "@CaptureThreshold",
+      "LifetimeSeconds": "@LifetimeSeconds"
+    }
+  ]
+}

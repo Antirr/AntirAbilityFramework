@@ -1,0 +1,23 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Heavy",
+  "Description": "Runner test melee: a heavy blow that LAUNCHES the target far in the direction you're looking (very high forward knockback) and marks it. Pairs with rt_follow_hit to chase what you just sent flying.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 0.6 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+    { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 4.0, "HitRadius": 1.1 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "5 + level", "Cause": "Physical" },
+        { "Type": "MarkTarget", "DurationSeconds": 8 },
+        { "Type": "CaptureRef", "Key": "LastHit", "Ref": "Targets", "DurationSeconds": 8 },
+        { "Type": "ApplyVelocity", "Forward": "24 + level * 1.5", "Up": 1.5, "Space": "Look", "FromCaster": true, "Target": "Targets" },
+        { "Type": "SpawnParticle", "Particle": "Shield_Block", "Target": "Targets", "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets", "Pitch": 0.8 }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "Heavy swing hit nothing." } ] }
+  ]
+}

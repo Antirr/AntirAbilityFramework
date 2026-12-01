@@ -1,0 +1,38 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 3,
+  "Tags": {"Ability": ["Barrier"]},
+  "Cooldown": { "Seconds": 20.0 },
+  "OnExecute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 5 }, "Consume": true },
+    { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Self" },
+    { "Type": "SpawnParticle", "Particle": "Mace_Signature_Ground_Hit", "Target": "Self" },
+    { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+    {
+      "Type": "SpawnConstruct",
+      "LifetimeSeconds": [8, 10, 12],
+      "Group": "domes",
+      "GroupCap": 1,
+      "CapPolicy": "ReplaceOldest",
+      "Placement": "Caster",
+      "Suspendable": true,
+      "BlockStructure": {
+        "Shape": { "Type": "DomeShell", "Radius": 6.0, "Thickness": 1.0 },
+        "Block": "Rock_Stone_Aqua",
+        "RestoreOnEnd": true
+      },
+      "Area": {
+        "Shape": { "Type": "Sphere", "Radius": 6.0 },
+        "SnapshotIntervalSeconds": 0.5,
+        "IncludeOwner": true,
+        "OnEnter": [
+          { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Block", "Mode": "Local", "Target": "Targets", "Volume": 0.6, "Pitch": 0.8 }
+        ],
+        "OnLeave": [
+          { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Block", "Mode": "Local", "Target": "Targets", "Volume": 0.5, "Pitch": 1.2 }
+        ]
+      }
+    }
+  ]
+}

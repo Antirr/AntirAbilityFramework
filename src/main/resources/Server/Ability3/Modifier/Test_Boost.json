@@ -1,0 +1,25 @@
+{
+  "Type": "Modifier",
+  "Target": { "Tag": "Mutable" },
+  "Modify": [
+    { "Param": "Power", "Mult": 1.5, "Add": 1.0 },
+    { "CooldownScale": 0.5 }
+  ],
+  "Mutate": [
+    {
+      "Phase": "Execute",
+      "Mode": "Append",
+      "Actions": [
+        { "Type": "DebugLog", "Message": "MUTATE test_boost: appended to Execute (Power now 5*1.5+1=8.5, cooldown 1s)" },
+        { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Self", "Scale": 0.6 }
+      ]
+    },
+    {
+      "Phase": "CastStart",
+      "Mode": "Append",
+      "Actions": [
+        { "Type": "DebugLog", "Message": "MUTATE test_boost: injected into Cast wind-up (CastStart)" }
+      ]
+    }
+  ]
+}

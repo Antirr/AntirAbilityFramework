@@ -1,0 +1,62 @@
+{
+  "$Comment": "An item that HANDS OVER abilities, in both ways there are. 'AAF_Ability' declares one of its own, inline: the block IS an Ability/Abilities document, with the same keys, the same compiler and the same diagnostics, declared at the item store's load under 'item:AAF_AbilityBlade' (or its own 'Id'). 'AAF_GrantAbility' grants ids that already exist somewhere else — a file, another item's declaration, or one a plugin built in Java. Compare 'Augments', which grants no abilities at all and only changes what the bearer's existing ones do; an item may carry all three and none knows about the others. NOTE: the keys are not 'Ability' and 'Abilities' because the engine's own Item asset already declares a root key called 'Ability', and an extension key shares that namespace.",
+
+  "TranslationProperties": {
+    "Name": "server.items.AAF_AbilityBlade.name",
+    "Description": "server.items.AAF_AbilityBlade.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Weapon_Sword_Iron.png",
+  "Model": "Items/Weapons/Sword/Iron.blockymodel",
+  "Texture": "Items/Weapons/Sword/Iron_Texture.png",
+  "PlayerAnimationsId": "Sword",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 1,
+  "ItemLevel": 1,
+  "Reticle": "DefaultMelee",
+  "Quality": "Rare",
+  "Weapon": {},
+
+  "$Comment_TopLevel": "Either block may also be written as a TOP-LEVEL key of this file rather than inside 'Extensions'. The root key namespace is shared with the engine's own Item asset, and ItemExtensions.register rejects at startup any extension key that would collide with one of its fields.",
+
+  "AAF_Ability": {
+    "$Comment_Where": "WHERE the item has to be for the ability to be known. One word, or a list of them:\n  'Held'    — an active slot: the hotbar's, the tool belt's while a tool is out, or the utility bar's\n  'Worn'    — any registered worn container (the engine's four armour slots, plus a host project's own)\n  'Carried' — anywhere on the person, stowed included: the rest of the hotbar, the tool belt, the backpack, the storage grid\n  'Any'     — held or worn, and the default. Deliberately NOT carried: an item that said nothing was not asking to work from inside a backpack\n  'Use'     — nothing by presence at all; the item's own Interactions hand it over (see AAF_AbilityScroll)\n  'Armor', 'Hotbar', 'Utility', 'Tool', 'Backpack', 'Storage' — that one container and no other\n  'arcane:equipment' — any container a host registered through WornItems, by its own id\nA list means any of them: [ \"Held\", \"arcane:equipment\" ]. Naming a stowed container, or Carried, turns on a walk of seventy-odd extra slots per entity per tick, which is off for everyone else.",
+    "Where": "Held",
+
+    "$Comment_Id": "Optional. Names the ability, so another item may 'Parent' it or an 'AAF_GrantAbility' block elsewhere may grant it. Without one the id is 'item:AAF_AbilityBlade'. Deterministic either way, so a reload replaces the declaration rather than growing a second one, and a FILE of that id always wins.",
+    "Id": "AAF_Blade_Flash",
+
+    "$Comment_Level": "Optional. The level it is granted at; never below one.",
+    "Level": 1,
+
+    "$Comment_Body": "Everything from here down is the ability itself, exactly as an Ability/Abilities file would have written it. 'Parent' works and may name a file, another item's declaration, or one built in Java.",
+    "DisplayName": "Blade Flash",
+    "Tags": [ "Example", "Melee" ],
+    "Moves": {
+      "Flash": {
+        "Interaction": "Primary",
+        "Do": [
+          { "PlayAnimation": "Slash" },
+          { "DealDamage": { "Amount": "8 + 2 * Level", "Radius": 3 } }
+        ]
+      }
+    },
+
+    "$Comment_Stacks": "An inline body belongs to the item TYPE. One written onto a single STACK's metadata is refused, because declaring an ability recompiles every ability in the game and a stack arrives in somebody's hand mid-tick. A per-stack override may still name ids under 'AAF_GrantAbility' freely."
+  },
+
+  "Extensions": {
+    "AAF_GrantAbility": {
+      "$Comment": "The grant-only half: ids that exist somewhere else. Nothing is declared here, so an id nothing declares simply grants nothing. Same 'Where' vocabulary as above.",
+      "Where": [ "Held", "Armor" ],
+      "Grants": [
+        {
+          "Ability": "AAF_Example_Ability",
+          "$Comment_Level": "The level it is granted at. The ability's own Unlock block does NOT apply: an item hands over what the item says, which is a statement about the item rather than about what its bearer has earned.",
+          "Level": 1
+        }
+      ]
+    }
+  }
+}

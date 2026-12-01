@@ -1,0 +1,11 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 1,
+  "LifetimeSeconds": 30.0,
+  "Behaviors": [
+    { "Type": "Projectile", "Speed": 12.0, "Gravity": 0.0, "HitRadius": 0.3, "HitFilter": { "Group": "bench-target" } }
+  ],
+  "OnHitEntity": [ { "Type": "BenchCount", "Counter": "entity_hits" } ],
+  "OnHitBlock": [ { "Type": "BenchCount", "Counter": "block_hits" } ],
+  "OnExpire": [ { "Type": "BenchCount", "Counter": "expiries" } ]
+}

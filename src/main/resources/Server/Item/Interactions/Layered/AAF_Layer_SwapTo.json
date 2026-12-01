@@ -1,0 +1,18 @@
+{
+  "$Comment": "Fires when this item becomes the held one — the engine forks SwapTo AFTER the hotbar slot has already changed, so it resolves against THIS item. It FOCUSES a technique bar, which is what the HUD draws and what every slotless read falls back to.",
+
+  "$WhyItIsNeeded": "A kit whose keys all name Bars can look as though it needs no focus at all, and that is wrong in two places. The HUD draws the FOCUSED bar, so without this a player picking the item up sees whatever they were last on — or nothing. And recentBarOf answers from the owner's focus HISTORY, so a player who has never been on any of these bars gets the Bar fallback rather than a real answer, and the Pick cycle has nowhere to start from.",
+
+  "$Restore": "Names this item's OWN technique bars, so a swap-in lands on whichever of them the player was last on rather than resetting the Pick cycle. Bar stays the fallback for a player who has never cycled. Without it the write is unconditional and the pair is a cycle you cannot stay in: reach Techniques1, swap to a sword, swap back, and you are on Techniques having asked for the opposite. The memory is the OWNER'S (AbilityLoadoutComponent.FocusHistory), so a freshly given item remembers and two players sharing a chest do not share a cursor.",
+
+  "$Chord": "THE LIT BAR FOLLOWS THE LAYER KEY, and this is the one place that says so. The slot keys already re-point themselves by naming Bars, but they resolve from the focus HISTORY without claiming focus — so holding the layer key changed what all four of them pressed and changed nothing the player could see: the slotless mouse buttons, which read focus, and the HUD, which draws it, both stayed on the technique bar the keys had just been pointed away from.\n\nNaming the other layer here fixes both at once, because the item is asked about it rather than told: LoadoutSystems.LayerFocus reads this block off whatever item is in the hand and derives focus from (this item, modifier held) once per tick. It is a derivation and not a push/pop, so a modifier release that goes missing heals on the next tick instead of stranding the whole kit on the utility bar.\n\nRestore is the layer's own set for the same reason the outer one is: the chorded Pick cycles Utility <-> Utility1, and the lit bar has to be able to stay where that cycle left it. A layer of one bar can omit it.\n\nThe cost, and it is deliberate: for as long as this item is held, focus is a LEASE rather than the write SetLoadout is everywhere else. A bar focused from somewhere else — a menu, a command — is overridden until the item is put down. An item that authors no Chord is reconciled by nothing and is unaffected.",
+
+  "Type": "SetLoadout",
+  "Bar": "Techniques",
+  "Restore": [ "Techniques", "Techniques1" ],
+  "Chord": {
+    "Modifier": "Alt",
+    "Bar": "Utility",
+    "Restore": [ "Utility", "Utility1" ]
+  }
+}

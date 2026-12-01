@@ -1,0 +1,20 @@
+{
+  "$Comment": "Feet nailed down. Nothing else: a rooted fighter can still swing, still cast, still turn to face you — pair it with AAF_Disarmed for a full arrest. Split that way because being held in place and being unable to act are different punishments and most things want exactly one of them.",
+
+  "$Why_two_knobs": "Because the engine reads movement off two different places for the two audiences, and each side ignores the other's key. MovementEffects.DisableAll is a CLIENT input lockout: it reaches a player and does nothing to an NPC, whose motion controller only consults movement effects on an in-flight Interaction (MotionControllerBase), never on the effect controller. HorizontalSpeedMultiplier is the half an NPC does read — NPCEntity.getCurrentHorizontalSpeedMultiplier multiplies it across every active effect, recomputed each role tick — and it also rides the packet to a player. So one asset serves both, and dropping either key silently un-roots one audience.",
+
+  "$Duration": "A fallback, not the answer. Everything that applies this passes its own seconds (the Stunned marker passes its lifetime, an ability passes ApplyEffect Seconds), so this number is only what a bare ApplyEffect with no duration would get.",
+
+  "Infinite": false,
+  "Duration": 1,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "Debuff": true,
+
+  "ApplicationEffects": {
+    "MovementEffects": {
+      "DisableAll": true
+    },
+    "HorizontalSpeedMultiplier": 0
+  }
+}

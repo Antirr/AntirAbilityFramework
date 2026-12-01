@@ -1,0 +1,17 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Blink-Behind",
+  "Description": "Runner test: aim at an entity within range and cast to blink directly BEHIND it (relative to its own facing) and turn to look at it - a backstab reposition. A no-op if you aren't aiming at anything in range.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 14.0, "HitRadius": 0.8 },
+      "Actions": [
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+        { "Type": "Blink", "To": "Target", "Behind": 1.6, "Face": true },
+        { "Type": "Notify", "Text": "Blinked behind!" }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "Nothing in your crosshair within range." } ] }
+  ]
+}

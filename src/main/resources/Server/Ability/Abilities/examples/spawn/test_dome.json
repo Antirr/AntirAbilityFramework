@@ -1,0 +1,22 @@
+{
+  "$Comment": "The dome from an ability rather than from a command. /ability spawn Test_Dome is the fast way to iterate on the construct; this is the path that proves the whole chain — cast, Spawn verb, stamped params, structure, area. Learn and equip it (/ability learn test_dome, /ability equip …) and press the key.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 25 }
+  },
+
+  "Execute": [
+    { "$Comment": "Set is the whole relationship between an ability and a construct: the construct file says what Radius MEANS, this says what it IS. So the dome grows with the caster's level without the construct knowing levels exist, and the same file serves a level 1 cast and a level 10 one.",
+      "Spawn": {
+        "Construct": "#Test_Dome",
+        "Set": { "Radius": "6 + Level", "Life": 20 },
+        "$Comment_At": "Placed where the caster is standing rather than where they are looking, so the shell forms around them and the Area has somebody in it immediately — which is the fastest way to see OnEnter fire.",
+        "At": "Caster"
+      }
+    },
+    { "Notify": { "Text": "Dome raised", "Secondary": "It collapses on its own in 20 seconds",
+                  "Style": "Success" } }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "Type": "Ability",
+  "DisplayName": "Pull Construct (proto)",
+  "Description": "PROTOTYPE for Entity-tool-style movement: Use summons a controlled orb that rides your look and rigidly pins nearby non-player entities (freeze + absolute transform, no velocity). Primary reels the anchor out, Secondary reels it in (the tool's scroll wheel), Sneak+Use dismisses.",
+  "Tags": { "Ability": ["Prototype"] },
+  "Moves": {
+    "Summon": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Use" } ],
+      "Cooldown": { "Seconds": 0.5 },
+      "OnExecute": [
+        { "Type": "CaptureValue", "Key": "PullDist", "Value": 8, "Scope": "Caster" },
+        { "Type": "SpawnConstruct",
+          "Construct": "pull_construct",
+          "Group": "pull_proto",
+          "GroupCap": 1,
+          "CapPolicy": "ReplaceOldest",
+          "Placement": "LookPoint",
+          "Range": 8.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+        { "Type": "Notify", "Text": "Pull construct out - rides your look. Primary=reel out, Secondary=reel in, Sneak+Use=dismiss", "Target": "Caster" }
+      ]
+    },
+    "ReelOut": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Primary" } ],
+      "Cooldown": { "Seconds": 0.1 },
+      "OnExecute": [
+        { "Type": "CaptureValue", "Key": "PullDist", "Amount": 2, "Scope": "Caster" },
+        { "Type": "CaptureValue", "Key": "PullDist", "Op": "Min", "Value": 24, "Scope": "Caster" },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "Notify", "Text": "Reel out", "Target": "Caster" }
+      ]
+    },
+    "ReelIn": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Secondary" } ],
+      "Cooldown": { "Seconds": 0.1 },
+      "OnExecute": [
+        { "Type": "CaptureValue", "Key": "PullDist", "Amount": -2, "Scope": "Caster" },
+        { "Type": "CaptureValue", "Key": "PullDist", "Op": "Max", "Value": 3, "Scope": "Caster" },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "Notify", "Text": "Reel in", "Target": "Caster" }
+      ]
+    },
+    "Release": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Primary", "Variants": ["Sneaking"] } ],
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Sphere", "Radius": 48.0, "Filter": { "OwnedByCaster": true, "Group": "pull_proto" } },
+          "Actions": [
+            { "Type": "Unpin" },
+            { "Type": "Notify", "Text": "Released held entities", "Target": "Caster" }
+          ],
+          "OnFail": [ { "Type": "Notify", "Text": "No pull construct out", "Target": "Caster" } ] }
+      ]
+    },
+    "Dismiss": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Use", "Variants": ["Sneaking"] } ],
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "DesummonGroup", "Group": "pull_proto" },
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "Notify", "Text": "Pull construct dismissed", "Target": "Caster" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Uppercut",
+  "Description": "Runner test melee: a rising blow that LAUNCHES the target straight up (very high vertical knockback) and pops YOU up too, by much less, so you rise with them. Marks the target. Chain uppercut -> heavy -> rt_follow_hit -> ... for air combos. Brief fall immunity so your own pop-up doesn't hurt.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 0.6 },
+  "OnExecute": [
+    { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+    { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Ray", "Distance": 4.0, "HitRadius": 1.1 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": "4 + level", "Cause": "Physical" },
+        { "Type": "MarkTarget", "DurationSeconds": 8 },
+        { "Type": "CaptureRef", "Key": "LastHit", "Ref": "Targets", "DurationSeconds": 8 },
+        { "Type": "ApplyVelocity", "Up": "38 + level * 2", "Target": "Targets" },
+        { "Type": "SpawnParticle", "Particle": "Shield_Block", "Target": "Targets", "YOffset": 1.0 },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets", "Pitch": 1.2 }
+      ],
+      "OnFail": [ { "Type": "Notify", "Text": "Uppercut hit nothing." } ] },
+    { "Type": "ApplyVelocity", "Up": "14 + level", "Target": "Caster" },
+    { "Type": "ApplyEffect", "Effect": "AAF_FallImmune", "Target": "Caster", "DurationSeconds": 4 }
+  ]
+}

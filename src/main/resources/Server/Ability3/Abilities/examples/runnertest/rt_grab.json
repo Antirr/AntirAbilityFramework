@@ -1,0 +1,85 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Grab",
+  "Description": "Telekinesis: USE grabs the entity under your crosshair - held at one shoulder (random left/right), following your aim. Primary throws THAT entity with our controlled throw (winds up behind the held shoulder, small launch arc then a near-straight cruise, damage on landing). Secondary releases. The throw only ever launches the held entity - no radius search.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Moves": {
+    "Grab": {
+      "Slot": "Use",
+      "Cooldown": { "Seconds": 0.5 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "Interact", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+        { "Type": "Channel", "Lane": "Grip", "Band": "ActiveState", "Duration": 0, "IntervalSeconds": 1.0,
+          "Interruptible": false,
+          "Binds": { "Primary": "Throw", "Secondary": "Release" },
+          "OnEnd": [ { "Type": "ReleaseGrip" } ] },
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Ray", "Distance": 6.0, "HitRadius": 0.6 },
+          "Actions": [
+            { "Type": "Grip" },
+            { "Type": "ApplyEffect", "Effect": "AAF_Grabbed", "Target": "Targets", "DurationSeconds": 12 },
+            { "Type": "Channel", "On": "Target", "Lane": "Held", "Band": "ActiveState", "Duration": 0,
+              "IntervalSeconds": 0.05, "Interruptible": false,
+              "OnTick": [
+                { "Type": "HoldInFront", "Distance": 2.0, "HoldHeight": 1.3, "SideOffset": 0.6 },
+                { "Type": "Face", "Source": "Self", "Toward": "Caster" }
+              ],
+              "OnEnd": [
+                { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Self" }
+              ] },
+            { "Type": "Notify", "Target": "Targets", "Text": "You are GRABBED - held in the air. Cast rt_escape to break free." },
+            { "Type": "Notify", "Text": "Grabbed! Primary=Throw, Secondary=Release" }
+          ],
+          "OnFail": [
+            { "Type": "StopRunners", "Lanes": ["Grip"] },
+            { "Type": "Notify", "Text": "Nothing in reach - grip dropped" }
+          ] }
+      ]
+    },
+    "Jab": {
+      "Slot": "Primary",
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster", "Volume": 0.6 },
+        { "Type": "ForEachTarget",
+          "Query": { "Type": "Ray", "Distance": 3.5, "HitRadius": 1.0 },
+          "Actions": [
+            { "Type": "DealDamage", "Base": "2 + level", "Cause": "Physical" },
+            { "Type": "MarkTarget", "DurationSeconds": 8 },
+            { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Impact", "Mode": "Entity", "Target": "Targets", "Volume": 0.6 }
+          ] }
+      ]
+    },
+    "Guard": {
+      "Slot": "Secondary",
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "Guard", "SendToSelf": true },
+        { "Type": "Notify", "Text": "guard (while gripping, Secondary releases instead)" }
+      ]
+    },
+    "Throw": {
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "PlayAnimation", "Animation": "SwingUpLeft", "SendToSelf": true },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+        { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+        { "Type": "ThrowEntity", "Speed": 22, "LaunchUp": 6, "Gravity": 7, "Damage": 6,
+          "Back": 1.0, "Side": 0.7, "StartHeight": 1.4, "MaxSeconds": 5 },
+        { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+        { "Type": "Notify", "Text": "Thrown! Cast rt_throw_follow to teleport ahead of it." }
+      ]
+    },
+    "Release": {
+      "Cooldown": { "Seconds": 0.2 },
+      "OnExecute": [
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local", "Target": "Caster" },
+        { "Type": "ReleaseGrip" },
+        { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+        { "Type": "Notify", "Text": "Released" }
+      ]
+    }
+  }
+}

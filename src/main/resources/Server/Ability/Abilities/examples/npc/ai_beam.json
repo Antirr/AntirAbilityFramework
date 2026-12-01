@@ -1,0 +1,43 @@
+{
+  "$Comment": "THE OPEN-ENDED CHANNEL — a cast that has no natural end, so somebody has to decide to stop it. Duration 0 is endless-until-released, which makes this the file that tests the half of the vocabulary the other examples do not reach: StopAbility, the Finally teardown, and the AbilityActivity condition a brain uses to know it is already busy.",
+
+  "$TheGuardThatMatters": "CAE_AAF_Channeler scores the Beam option with an AbilityActivity condition inverted to zero — 'do not start this if I am already running it'. Drop that one line and the evaluator re-presses the beam every time it re-scores, which restarts the channel from the top forever: the NPC stands in a permanent first pulse, the damage tick never comes round, and nothing in the log says anything is wrong. It is the single most common way a channelling NPC breaks.",
+
+  "$Teardown": "Finally runs on completion, on release AND on interrupt alike, which is the only place a stop cannot be skipped. Put the StopParticle in the channel body and a stunned NPC leaves its aura burning in an empty field. StopParticle cancels by REGION because the engine has no handle for 'the system this cast spawned', so the radius wants to be the smallest box that certainly contains it — too wide and it takes out a second channeler's identical aura standing next to it.",
+
+  "DisplayName": "Beam",
+  "Description": "A sustained cursed-energy burn around the caster. Runs until something stops it.",
+
+  "Tags": { "Ability": [ "Example", "Npc" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 6 }
+  },
+
+  "Execute": [
+    { "PlaySound": { "Sound": "SFX_Effect_Burn_World", "Volume": 0.8 } },
+    { "SpawnParticle": { "Particle": "Fire_AoE", "Scale": 0.8 } },
+
+    {
+      "$Tag": "The authored phase tag, and the reason it is here: AbilityActivity's Phase field matches THIS string, so a brain can ask 'is it in the burn, as opposed to still winding up' without the framework needing a notion of what a channel means. Phases are tags, not kinds — there is no AbilityChanneling in gen-4 and nothing to enumerate.",
+      "Tag": "Beam",
+      "Channel": {
+        "Duration": 0,
+        "Interval": 0.5,
+        "Do": [
+          { "SpawnParticle": { "Particle": "Fire_AoE", "Scale": 0.7 } },
+          { "Query": { "Sphere": { "Radius": 5 } } },
+          { "ForEach": { "Take": "Entities", "Do": [
+              { "DealDamage": { "Amount": 2, "Cause": "Physical" } },
+              { "SpawnParticle": { "Particle": "Impact_Fire", "Target": "Target", "Scale": 0.4 } }
+            ] } }
+        ]
+      }
+    }
+  ],
+
+  "Finally": [
+    { "StopParticle": { "Particle": "Fire_AoE", "Radius": 6, "Instant": false } },
+    { "PlaySound": { "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local" } }
+  ]
+}

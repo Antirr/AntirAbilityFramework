@@ -1,0 +1,62 @@
+{
+  "$Comment": "FACING, the other half of Test_Dome's Sweep. Where Test_Dome demonstrates the order a structure is WRITTEN in, this demonstrates the frame its figures are written in. Spawn it with /ability spawn Test_Dome2, or cast the test_dome2 ability. Stand somewhere open, face a direction, and cast: the hall runs away from you. Turn ninety degrees and cast again and so does the hall.",
+
+  "$Why_a_hall": "Facing is invisible on Test_Dome and that is not a shortcoming of Facing — a sphere is radially symmetric, so no rotation about Y can change it and there is nothing there to see. It needs a shape with two DIFFERENT horizontal extents, which is what Length is for: Radius is the half-width across, Length the half-extent along the figure's own forward. A box with both equal is square in plan, so the four quarter turns are once again a no-op on it — though the four diagonals are not, which is a quick way to see the staircase for yourself.",
+
+  "Params": {
+    "Width": 3,
+    "Long": 12,
+    "Tall": 3,
+    "Life": 25
+  },
+
+  "Lifetime": "@Life",
+
+  "Structure": {
+    "$Comment_Facing": "CASTER turns the figures to the eighth turn nearest the caster's yaw — forward, forward-left, left, back-left, back, back-right, right, forward-right. Cast facing north-east and the hall runs north-east.\n\nPitch is ignored. There is no turn to snap it to, and tilting a hall to match somebody looking at their boots is not what anyone means by Facing.",
+    "Facing": "Caster",
+
+    "$Comment_Diagonals": "The four EVEN eighths are quarter turns and the four odd ones are not, and the difference is real rather than cosmetic. A quarter turn is a lattice automorphism: it maps the scan cube exactly onto itself, so a hall cast due east is the same hall as one cast due north with its axes swapped — byte for byte, no cost, no artefacts.\n\nA 45 degree turn carries integer positions onto half-integer ones, so there is nothing to permute and the walk SAMPLES instead: for each world block it asks where that block falls inside the hall as written. A wall that is straight at 0 degrees is therefore a staircase at 45, which is what a diagonal wall looks like in any voxel game.\n\nA staircase is not a leak, and that is the part worth being careful about. Every figure here is a difference of two SOLIDS — a Box shell is the outer box minus the inner box shrunk by Thickness — rather than a distance band, so a one-block band is one block measured perpendicular to the face, and any world-axis line crossing it at 45 degrees spends 1.41 blocks inside. A run of 1.41 always contains a lattice point, so every column through the wall gets at least one block and the room is sealed along all three axes. What remains is the corner-to-corner join, which has zero volume.\n\nThe cost of a diagonal is a wider scan: a rotated rectangle no longer fits the box its own extents describe, so the walk sizes itself from the CORNER distance instead. Thickness 1 is enough at every angle — but if you thin a wall below one block, a diagonal is where it will start showing daylight.",
+
+    "$Comment_Sweep": "Both keys at once, which is the point of them being separate: the hall is ORIENTED to the caster and also FORMS away from them, so it reads as being extruded out of the player rather than appearing all at once.",
+    "Sweep": "Aim",
+
+    "Figures": [
+      {
+        "$Comment": "The shell. Box is hollow already — a position is in it when it is within a band of ANY face — so this is a room and not a solid block, and no carve is needed to open it up. Length is FOUR TIMES Radius, which is the whole demonstration: swap them and the hall runs across you instead of away from you.",
+        "Box": { "Radius": "@Width", "Length": "@Long", "Height": "@Tall",
+                 "Thickness": 1, "Block": "Cloth_Block_Wool_Blue" }
+      },
+      {
+        "$Comment": "The interior, hollowed. The shell above only replaces air, so a hall cast into a hillside would come out as a wall-shaped crust packed solid with dirt; this cuts the inside out of it. Cube rather than Fill because the two carve different SOLIDS — a sphere inscribed in a box touches each face at its midpoint and misses the corners entirely, so a spherical carve would punch a hole through the middle of every wall and leave the corners full. That is the wrong solid, not a radius to tune.",
+        "$Comment_Size": "One block inside the shell on every axis, which is exactly the interior: the band the walls own is |offset| in (extent - Thickness, extent], so everything at or below extent - 1 is inside it and nothing here can eat a wall.",
+        "Cube": { "Radius": "@Width - 1", "Length": "@Long - 1", "Height": "@Tall - 1",
+                  "Block": "Air", "Replace": "All" }
+      }
+    ],
+
+    "BuildSeconds": 1.5,
+    "ClearSeconds": 2.0,
+    "Restore": "OnEnd",
+    "Containers": "Skip"
+  },
+
+  "$Comment_Area": "Sized off the long axis, and a Box rather than a Sphere so the occupancy roughly matches the room. The area is NOT rotated — it sits axis-aligned at the carrier's transform — so on a hall running diagonally it is an approximation. Called out rather than hidden: occupancy is a separate component from the blocks and orienting it is a different piece of work from orienting a figure.",
+  "Area": {
+    "Shape": "Box",
+    "Radius": "@Long",
+    "Height": "@Tall",
+    "Interval": 0.5,
+    "IncludeOwner": true,
+    "OnEnter": [
+      { "Notify": { "Text": "Inside the hall", "Style": "Success", "Target": "Target" } }
+    ],
+    "OnLeave": [
+      { "Notify": { "Text": "Out of the hall", "Style": "Warning", "Target": "Target" } }
+    ]
+  },
+
+  "OnEnd": [
+    { "Always": true, "Do": [ { "PlaySound": { "Sound": "SFX_Avatar_Powers_Disable_Local", "Mode": "Local" } } ] }
+  ]
+}

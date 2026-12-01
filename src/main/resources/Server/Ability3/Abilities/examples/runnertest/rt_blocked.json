@@ -1,0 +1,14 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Windup Blast",
+  "Description": "Runner test: the control case - a plain suspending cast (0.6s windup). While Held or Thrown the lane matrix rejects it (busy feedback); rt_escape (one-shot) and rt_escape_focus (Pierces) get through.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 0.5 },
+  "WindupSeconds": 0.6,
+  "RecoverySeconds": 0.2,
+  "OnExecute": [
+    { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+    { "Type": "SpawnParticle", "Particle": "Mace_Signature_Ground_Hit", "Target": "Caster", "YOffset": 1.0, "Color": "cyan" },
+    { "Type": "Notify", "Text": "Blast!" }
+  ]
+}

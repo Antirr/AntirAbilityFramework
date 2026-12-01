@@ -1,0 +1,112 @@
+$Common = "../../Common.ui";
+$Style = "Styles.ui";
+
+// The browsing page, in one screen: a rail of areas down the left, the selected area's sections as
+// tiles on the right. It used to be two, the areas being a grid you clicked through. Picking a rail
+// row now repaints the tiles in place, so there is nothing to go back FROM and no #BackButton here.
+//
+// Java fills #SettingsRail with RailRow.ui and #SettingsList with one Category.ui block of Card.ui
+// tiles, or shows #SettingsLocked when the viewer holds no config permission. #SearchField filters
+// in place across EVERY area: the misses are hidden and collapsed server-side, so filtering never
+// re-stamps the grid and never throws the scroll back to the top.
+Group {
+    FlexWeight: 1;
+    LayoutMode: Top;
+    Padding: (Full: 18);
+
+    Group {
+        LayoutMode: Left;
+        Anchor: (Horizontal: 0, Height: 32);
+
+        TextField #SearchField {
+            Anchor: (Width: 300, Height: 30);
+            Background: #131d2a;
+            Padding: (Horizontal: 10);
+            Style: $Style.@FieldStyle;
+            PlaceholderText: "Filter...";
+            PlaceholderStyle: $Style.@PlaceholderStyle;
+        }
+
+        Group { FlexWeight: 1; }
+
+        Label #SettingsSummary {
+            Anchor: (Width: 430, Height: 30);
+            Style: (FontSize: 11, TextColor: #96a9be, HorizontalAlignment: End, VerticalAlignment: Center);
+            Text: "";
+        }
+    }
+
+    // The revert sits on the NEXT line, directly under the sentence it undoes, but sharing that line
+    // with the intro rather than claiming one of its own, so showing it moves nothing on the page.
+    Group {
+        LayoutMode: Left;
+        Anchor: (Horizontal: 0, Height: 32);
+
+        Label #SettingsIntro {
+            FlexWeight: 1;
+            Anchor: (Height: 30);
+            Style: (FontSize: 12, TextColor: #96a9be, HorizontalAlignment: Start, VerticalAlignment: Center, Wrap: true);
+            Text: "";
+        }
+
+        Group { Anchor: (Width: 12); }
+
+        TextButton #ResetAllButton {
+            Anchor: (Width: 250, Height: 28);
+            Style: $Style.@DangerBtnStyle;
+            Text: "Restore every setting to default";
+            Visible: false;
+        }
+    }
+
+    $Style.@Divider {}
+
+    Group { Anchor: (Height: 12); }
+
+    Group #SettingsLocked {
+        FlexWeight: 1;
+        LayoutMode: CenterMiddle;
+        Visible: false;
+
+        Label #SettingsLockedText {
+            Anchor: (Width: 620, Height: 80);
+            Style: (FontSize: 15, TextColor: #6e7da1, HorizontalAlignment: Center, VerticalAlignment: Center, Wrap: true);
+            Text: "";
+        }
+    }
+
+    // The body is two columns that each scroll on their own: the areas on the left, the selected
+    // area's sections on the right. Picking an area repaints the right column in place, so the rail
+    // never moves and there is no page to come back from.
+    Group #SettingsBody {
+        FlexWeight: 1;
+        LayoutMode: Left;
+
+        Group {
+            Anchor: (Width: 288, Vertical: 0);
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $Common.@DefaultScrollbarStyle;
+
+            Group #SettingsRail { LayoutMode: Top; }
+        }
+
+        Group { Anchor: (Width: 16); }
+
+        Group #SettingsScroll {
+            FlexWeight: 1;
+            LayoutMode: TopScrolling;
+            ScrollbarStyle: $Common.@DefaultScrollbarStyle;
+
+            // One block holding one wrapping grid. The column survives from when each block carried
+            // a heading; it costs nothing and it is what the skin contract names.
+            Group #SettingsList { LayoutMode: Top; }
+
+            Label #SettingsNoMatch {
+                Anchor: (Horizontal: 0, Height: 40);
+                Style: (FontSize: 13, TextColor: #6e7da1, HorizontalAlignment: Center, VerticalAlignment: Center);
+                Text: "";
+                Visible: false;
+            }
+        }
+    }
+}

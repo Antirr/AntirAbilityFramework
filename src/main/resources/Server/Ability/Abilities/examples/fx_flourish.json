@@ -1,0 +1,55 @@
+{
+  "$Comment": "Every presentation verb the framework ships, in the order a cast reaches them. Read it as the answer to one question: WHO sees each piece. Audience is the whole story — the server is never told which camera a player is in, so first-person versus third-person is spelled as caster-versus-onlooker, which is what the split is actually for. Cast it and look at yourself in third person to see the two halves are different pictures.",
+
+  "MaxLevel": 3,
+  "Tags": { "Ability": [ "Example", "Fx" ] },
+
+  "Params": {
+    "Reach": [ 3.5, 4.0, 4.5 ],
+    "Impact": [ 6, 9, 13 ]
+  },
+
+  "Resources": {
+    "Stat": { "Stat": "Stamina", "Amount": 8 },
+    "Cooldown": { "Duration": 4 }
+  },
+
+  "Execute": [
+    { "$Comment": "WIND-UP. The caster gets a flat cue nobody else hears and a glow at their own eye; the room gets the same moment as a positional sound and a hand aura on the model they can actually see. Two entries where the engine would have written one field each, and each half can now differ in volume, scale and position.",
+      "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Volume": 0.7 } },
+    { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Audience": "ThirdPerson" } },
+
+    { "SpawnParticle": { "Particle": "Fire_ChargeOrange", "Audience": "FirstPerson", "Scale": 0.35,
+                         "At": { "Offset": { "Up": 1.5, "Forward": 0.7 } } } },
+    { "AttachParticle": { "Particle": "Fire_ChargeOrange", "Audience": "ThirdPerson",
+                          "Part": "PrimaryItem", "Colour": "#FF9944", "Scale": 0.8 } },
+
+    { "Windup": 0.35 },
+
+    { "$Comment": "THE SWING. RunInteraction is the only route to a model TRAIL, to first-person particles the client picks by its own camera, and to zoom — all three ride the interaction packet and no other. It is fire-and-forget: the chain runs on the caster's own interaction manager afterwards, and this cast does not wait for it.",
+      "RunInteraction": "AAF_Example_SwingFx" },
+
+    { "$Comment": "Trail is the standalone alternative: a trail-SHAPED particle mounted on the weapon. Less faithful than a real ribbon, but startable from a program and tintable per cast, which an interaction asset can never be.",
+      "Trail": { "Particle": "Azure_Spiral", "Bone": "Handle", "Colour": "#66CCFF", "Scale": 0.6 } },
+
+    { "SpawnParticle": { "Particle": "Impact_Fire", "Aimed": true, "Scale": "0.9 + 0.1 * Level",
+                         "At": { "Offset": { "Forward": 1.2, "Up": 1.2 } } } },
+
+    { "$Comment": "Falloff is the one place this improves on the engine: a native interaction shake reaches every viewer at full strength, so a slam feels identical whether you are standing on it or watching from across the courtyard.",
+      "ScreenShake": { "Effect": "Impact_Light", "Radius": 18, "Falloff": true,
+                       "Intensity": "0.5 + 0.2 * Level" } },
+
+    { "Query": { "Frustum": { "Range": "@Reach", "Angle": 70 } } },
+    { "ForEach": { "Take": "Entities", "Do": [
+        { "DealDamage": { "Amount": "@Impact", "Cause": "Physical" } },
+        { "$Comment": "Target here means the victim of this iteration — At follows it, so the burst lands on them rather than at the caster's feet, and Audience is measured against them too.",
+          "SpawnParticle": { "Particle": "Impact_Explosion", "Target": "Target", "Scale": 0.7 } },
+        { "PlaySound": { "Sound": "SFX_Light_Melee_T1_Impact", "Target": "Target" } },
+        { "ScreenShake": { "Effect": "Impact_Strong", "Target": "Target", "Audience": "Self" } }
+      ] } },
+
+    { "$Comment": "The escape hatch, shown once. Everything above has a verb; a command is for reaching something that does not. As defaults to Server (console permissions) so a technique is not gated by what the player may type — see the RunCommand class note on what that means for trusting ability files.",
+      "RunCommand": { "Command": "player effect apply {caster} AAF_FallImmune {seconds}",
+                      "Values": { "seconds": "3 + Level" } } }
+  ]
+}

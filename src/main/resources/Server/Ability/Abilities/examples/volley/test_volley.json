@@ -1,0 +1,30 @@
+{
+  "$Comment": "THE ANGULAR FAN — the shotgun, and the arrangement ability3's Volley could express. Nine bolts leave one point and DIVERGE: Spread is the total degrees across the columns, Rise the total across the rows, so the pattern gets wider the further it flies. Learn and equip it (/ability learn test_volley, /ability equip …) and press the key.",
+
+  "$Facing": "This works because Test_Bolt launches with Move: Travel, Aim: Self — the bolt's own facing, which on its first tick is exactly the pose the volley gave it. With Travel's default Aim: Owner every bolt would re-read the caster's look at launch and all nine would fly down the crosshair in single file. See Test_Bolt.json.",
+
+  "Tags": { "Ability": [ "Example", "Construct" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 4 }
+  },
+
+  "Execute": [
+    { "PlayAnimation": { "Animation": "SwingUpLeft", "SendToSelf": true } },
+    { "PlaySound": { "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" } },
+    {
+      "$Jitter": "A degree and a half of wobble so the lattice does not read as a grid. HASHED from the cast and the shot index rather than rolled from a generator — a parking instruction has nowhere to keep one, and a wave computed on the tick it fires has to come out the same however many times that tick is entered.",
+      "Volley": {
+        "Construct": "#Test_Bolt",
+        "Rows": 3,
+        "Columns": 3,
+        "Spread": 24,
+        "Rise": 16,
+        "Jitter": 1.5,
+        "At": { "Look": { "Range": 2, "Clearance": 1 } },
+        "Set": { "Damage": "6 + Level", "Speed": 26, "Life": 2.5 }
+      }
+    },
+    { "Notify": { "Text": "Fan", "Secondary": "Nine bolts, diverging", "Style": "Success" } }
+  ]
+}

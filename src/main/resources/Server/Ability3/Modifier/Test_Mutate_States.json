@@ -1,0 +1,32 @@
+{
+  "Type": "Modifier",
+  "Target": { "Ability": "test_mutate_base" },
+  "Mutate": [
+    {
+      "State": "Fury",
+      "Phase": "OnEnter",
+      "Mode": "Append",
+      "Actions": [
+        { "Type": "DebugLog", "Message": "MUTATE test_mutate_states: appended to Fury OnEnter" },
+        { "Type": "SpawnModelParticle", "Particle": "Potion_Stamina_Burst", "Target": "Self", "YOffset": 1.0 }
+      ]
+    },
+    {
+      "State": "Fury",
+      "Phase": "Execute",
+      "Mode": "Prepend",
+      "Actions": [
+        { "Type": "DebugLog", "Message": "MUTATE test_mutate_states: prepended BEFORE base Fury execute" }
+      ]
+    },
+    {
+      "State": "Calm",
+      "Phase": "Execute",
+      "Mode": "Replace",
+      "Actions": [
+        { "Type": "DebugLog", "Message": "MUTATE test_mutate_states: REPLACED Calm execute entirely (base Calm line must NOT appear)" },
+        { "Type": "ChangeState", "State": "Fury" }
+      ]
+    }
+  ]
+}

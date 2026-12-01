@@ -1,0 +1,51 @@
+{
+  "Type": "Ability",
+  "Parent": "Template_Summon",
+  "Cooldown": { "Seconds": 12.0, "Charges": 1 },
+  "Params": {
+    "Group": "summon_charged",
+    "GroupCap": 1,
+    "SpawnDistance": 2.5
+  },
+  "Execute": [
+    {
+      "Type": "Channeled",
+      "Duration": 0,
+      "IntervalSeconds": 0.6,
+      "OnStart": [
+        {
+          "Type": "SpawnConstruct",
+          "Model": "Husk_Placeholder",
+          "Group": "summon_charged_husk",
+          "Count": 2,
+          "RingRadius": 2.0,
+          "Placement": "Caster",
+          "LifetimeSeconds": 0,
+          "OnSpawn": [
+            { "Type": "SpawnParticle", "Particle": "Vfx_Summon_Charge", "Target": "Targets" },
+            { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" }
+          ]
+        }
+      ],
+      "OnTick": [
+        {
+          "Type": "SpawnConstruct",
+          "Model": "Husk_Placeholder",
+          "Group": "summon_charged_husk",
+          "Count": 1,
+          "GroupCap": 5,
+          "CapPolicy": "ReplaceOldest",
+          "RingRadius": 2.0,
+          "Placement": "Caster",
+          "LifetimeSeconds": 0,
+          "OnSpawn": [
+            { "Type": "SpawnParticle", "Particle": "Vfx_Summon_Charge", "Target": "Targets" }
+          ]
+        }
+      ],
+      "OnEnd": [
+        { "Type": "DesummonGroup", "Group": "summon_charged_husk" }
+      ]
+    }
+  ]
+}

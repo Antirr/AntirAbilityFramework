@@ -1,0 +1,39 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Grabber (dummy)",
+  "Description": "Runner test: the GRABBER side, cast autonomously by the /aaf grabber dummy NPC. Grips the nearest player (held in the air following the dummy's aim, movement + suspending casts locked), waits a beat, then THROWS them hard via the real ThrowEntity path (client-driven knockback arc + a ThrownMotion marker) and releases. Use it to test rt_throw_tech: while airborne, /aaf cast rt_throw_tech to tech out. rt_escape still cancels the grab.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 6.0 },
+  "OnExecute": [
+    { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Caster" },
+    { "Type": "Channel", "Lane": "Grip", "Band": "ActiveState", "Duration": 0, "IntervalSeconds": 1.0,
+      "Interruptible": false,
+      "OnStart": [ { "Type": "Notify", "Text": "The dummy grabbed you!" } ],
+      "OnEnd": [ { "Type": "ReleaseGrip" } ] },
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 6.0 },
+      "Actions": [
+        { "Type": "Grip" },
+        { "Type": "ApplyEffect", "Effect": "AAF_Grabbed", "Target": "Targets", "DurationSeconds": 6 },
+        { "Type": "Channel", "On": "Target", "Lane": "Held", "Band": "ActiveState", "Duration": 0,
+          "IntervalSeconds": 0.05, "Interruptible": false,
+          "OnTick": [ { "Type": "HoldInFront", "Distance": 3.0, "Gain": 0.5, "MaxSpeed": 2.5 } ],
+          "OnEnd": [ { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Self" } ] },
+        { "Type": "SpawnParticle", "Particle": "Impact_Poison", "Target": "Targets", "FaceCaster": true, "YOffset": 1.0, "Color": "cyan" },
+        { "Type": "Notify", "Target": "Targets", "Text": "HELD by the dummy - movement + suspending casts locked. Cast rt_escape to break free, or brace for the throw." }
+      ],
+      "OnFail": [ { "Type": "StopRunners", "Lanes": ["Grip"] } ] },
+    { "Type": "Delay", "Seconds": 1.5, "Actions": [
+      { "Type": "ForEachTarget",
+        "Query": { "Type": "Gripped" },
+        "Actions": [
+          { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Targets" },
+          { "Type": "ApplyEffect", "Effect": "AAF_Thrown", "Target": "Targets", "DurationSeconds": 3 }
+        ] },
+      { "Type": "ThrowEntity", "KnockForward": 8, "KnockUp": 4, "MaxSeconds": 3 },
+      { "Type": "StopRunners", "Lanes": ["Grip"], "Mode": "Complete" },
+      { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T1_Lunge", "Target": "Caster" },
+      { "Type": "Notify", "Text": "THROWN! /aaf cast rt_throw_tech to tech out, or rt_escape." }
+    ] }
+  ]
+}

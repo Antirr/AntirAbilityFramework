@@ -1,0 +1,6 @@
+{
+  "$Comment": "Use/F key -> the selected ability's Use-slot move. No MaxChargeSeconds needed: a CastMove always enables holding (synthesized ceiling + indefinite hold), so a chargeable Use move (e.g. pull_orb Focus, steps at 1.5/3/4.5s) charges to its own window and the chant fires off how long the client keeps holding, while a non-charge Use move (e.g. rt_grab Grab) fires on press. MaxChargeSeconds is optional and only the client bar's visual ceiling.",
+  "Type": "CastMove",
+  "Slot": "Use",
+  "DisplayProgress": true
+}

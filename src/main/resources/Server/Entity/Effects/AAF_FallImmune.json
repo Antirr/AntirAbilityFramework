@@ -1,0 +1,14 @@
+{
+  "Infinite": false,
+  "Duration": 5,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "DamageResistance": {
+    "Fall": [
+      {
+        "Amount": 1.0,
+        "CalculationType": "Percent"
+      }
+    ]
+  }
+}

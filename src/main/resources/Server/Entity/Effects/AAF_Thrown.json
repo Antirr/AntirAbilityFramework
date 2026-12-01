@@ -1,0 +1,13 @@
+{
+  "Infinite": false,
+  "Duration": 3,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "ApplicationEffects": {
+    "EntityTopTint": "#ff7a33",
+    "EntityBottomTint": "#5a1e00",
+    "MovementEffects": {
+      "DisableAll": true
+    }
+  }
+}

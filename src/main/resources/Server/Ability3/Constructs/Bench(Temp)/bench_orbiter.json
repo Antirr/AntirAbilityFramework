@@ -1,0 +1,9 @@
+{
+  "Type": "Construct",
+  "MaxLevel": 1,
+  "LifetimeSeconds": 300.0,
+  "Behaviors": [
+    { "Type": "Orbit", "Radius": 6.0, "DegreesPerSecond": 90.0, "HeightOffset": 1.5 }
+  ],
+  "OnExpire": [ { "Type": "BenchCount", "Counter": "expiries" } ]
+}

@@ -1,0 +1,35 @@
+{
+  "$Comment": "THE CONSTRUCT — an ability whose whole effect outlives the cast. The press is over in a tick; the dome stands for twenty seconds afterwards, and everything interesting about it happens to an entity the ability no longer has a handle on. That is the shape the ConstructActive and InsideArea reads exist for, and this file is here to give them something real to read.",
+
+  "$WhatItTests": "Two sensors that are easy to get backwards:\n\n  · ConstructActive with \"Owner\": \"Self\" asks 'is MY dome standing' — which is what stops a warden re-raising one every three seconds. Its MinAgeSeconds is the settling delay: an Area sweeps from the moment of the spawn, so asking about a construct on its birth tick gets an answer about a shell that is still being built.\n\n  · InsideArea asks 'is somebody standing IN one', and splits that into two independent questions — Of is WHO is standing there (Self by default), Owner is WHOSE area it is (Any by default). Leave Owner alone and a warden counts a rival's dome as its own cover. CAE_AAF_Warden spells both out rather than leaning on either default.",
+
+  "$Cap": "Cap 1 with OnCap ReplaceOldest, keyed on the Group. Without it an evaluator that scores this option twice in a row leaves two domes overlapping, and InsideArea then answers 2 where every condition was written expecting 1. The cooldown is not a substitute — a cooldown is per-caster and a cap is per-group, so two wardens standing together still stack without this.",
+
+  "DisplayName": "Ward",
+  "Description": "Raises a standing dome around the caster.",
+
+  "Tags": { "Ability": [ "Example", "Npc" ] },
+
+  "Resources": {
+    "Cooldown": { "Duration": 30 }
+  },
+
+  "Execute": [
+    { "PlayAnimation": "Interact" },
+    { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable" } },
+    { "SpawnParticle": { "Particle": "Azure_Spiral", "Scale": 1.2, "At": { "Offset": { "Up": 1.0 } } } },
+
+    {
+      "$Set": "Set is the whole relationship between an ability and a construct: the construct file says what Radius MEANS, this says what it IS. Test_Dome is the shipped example dome and knows nothing about NPCs, levels or wardens — it is the same construct /ability spawn Test_Dome raises.",
+      "$At": "Caster, so the shell forms AROUND the NPC and its Area has somebody in it immediately. Placed down the look ray instead, a warden that turns while casting drops the dome somewhere it is not standing, and every 'am I inside my own ward' read then answers no.",
+      "Spawn": {
+        "Construct": "#Test_Dome",
+        "Group": "AAF_Example_Ward",
+        "Cap": 1,
+        "OnCap": "ReplaceOldest",
+        "At": "Caster",
+        "Set": { "Radius": 6, "Life": 20 }
+      }
+    }
+  ]
+}

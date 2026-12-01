@@ -1,0 +1,203 @@
+{
+  "Type": "Generic",
+
+  "$Comment": "The example combatant every AAF NPC-casting sample is a variant of: detect, close, and let a CombatActionEvaluator choose which gen-4 ability to press. Deliberately the smallest role that can do that — no mood, no threat, no faction, no combat deck, none of which the ability seam needs — so that anything that goes wrong while testing NPC casting is about the cast and not about the brain around it.\n\nA VARIANT CANNOT ADD INSTRUCTIONS. A Variant carries only Reference + Modify, and Modify resolves against declared Parameters plus the underscored keys (_CombatConfig and friends); an undeclared key throws 'Parameter $X does not exist or is private' and makes the role unspawnable. That is the whole reason this file is a Generic role rather than a variant of the engine's Template_Intelligent: the kit grant below is an Instruction, and there is nowhere in a variant to put one.",
+
+  "$WhyTheGrantIsHere": "An NPC has no ability book until something gives it one, and the CAE can only cast what is in the book. GrantAbilities is that something — one action, Once, on an Any-sensor instruction with Continue:true so it runs on the first Idle tick and never costs a decision afterwards. Entries may carry their own level as \"AbilityId:level\", which is how one role hands its offensive kit and its support kit different ranks without a second node.\n\nThe alternative — \"Forced\": true on every CastAbility option — skips the loadout AND the learned gate, which is item-cast semantics rather than role semantics: it makes a role that cannot be told apart from one whose grant silently failed. Grant it properly and AbilityReady answers honestly.",
+
+  "Parameters": {
+    "Appearance": {
+      "Value": "Goblin_Scrapper",
+      "Description": "Model asset to use"
+    },
+    "NameTranslationKey": {
+      "Value": "server.npcRoles.Template_AAF_Example_Fighter.name",
+      "Description": "Translation key for this NPC's name"
+    },
+    "MaxHealth": {
+      "Value": 80,
+      "Description": "Max health"
+    },
+    "MaxWalkSpeed": {
+      "Value": 8,
+      "Description": "Walk controller top speed"
+    },
+    "ViewRange": {
+      "Value": 22,
+      "Description": "Hostile detection view range"
+    },
+    "EngageRange": {
+      "Value": 40,
+      "Description": "Give up and go home beyond this distance to the target"
+    },
+    "DefaultPlayerAttitude": {
+      "Value": "Hostile",
+      "Description": "Default attitude toward players. Hostile by default because these exist to be fought — spawn one and it comes at you rather than waiting to be hit."
+    },
+    "DefaultNPCAttitude": {
+      "Value": "Neutral",
+      "Description": "Default attitude toward other NPCs"
+    },
+    "KitAbilities": {
+      "Value": [ "ai_bolt" ],
+      "Description": "Gen-4 abilities learned once at spawn. The CAE can only cast what is in the book, so every ability any AvailableActions entry names has to appear here. An entry may carry its own level as \"ai_slam:4\"; a bare id takes KitLevel."
+    },
+    "KitLevel": {
+      "Value": 1,
+      "Description": "Book level a bare KitAbilities entry is learned at"
+    },
+    "KitMoves": {
+      "Value": [ "" ],
+      "Description": "Gated MOVES opened once at spawn, spelled \"AbilityId/MoveName\" — the half of a kit KitAbilities cannot express, because a move behind an Unlock block is invisible until its gate opens and is not an ability of its own. Blank entries are ignored, so the default single empty string means none (an outright empty array cannot be typed by the builder and fails role validation)."
+    }
+  },
+
+  "Appearance": { "Compute": "Appearance" },
+  "NameTranslationKey": { "Compute": "NameTranslationKey" },
+  "MaxHealth": { "Compute": "MaxHealth" },
+  "DefaultPlayerAttitude": { "Compute": "DefaultPlayerAttitude" },
+  "DefaultNPCAttitude": { "Compute": "DefaultNPCAttitude" },
+  "DisableDamageGroups": [ "Self" ],
+  "DeathAnimationTime": 1.5,
+  "StartState": "Idle",
+
+  "$CombatConfigNote": "On the role itself the attribute is plain CombatConfig; the VARIANT-side override is the underscored _CombatConfig. Getting that backwards attaches no evaluator at all — an unknown role attribute is only warned about at load, not rejected — and the NPC then runs its target down and stands there with a full book of ready abilities. There is no separate enable flag: a resolved CombatConfig IS the evaluator.",
+  "CombatConfig": "CAE_AAF_Caster",
+
+  "MotionControllerList": [
+    {
+      "Type": "Walk",
+      "MaxWalkSpeed": { "Compute": "MaxWalkSpeed" },
+      "Gravity": 10,
+      "RunThreshold": 0.3,
+      "MaxFallSpeed": 15,
+      "MaxRotationSpeed": 360,
+      "Acceleration": 10
+    }
+  ],
+
+  "Instructions": [
+    {
+      "Instructions": [
+        {
+          "Sensor": { "Type": "State", "State": "Idle" },
+          "Instructions": [
+            {
+              "$Comment": "The one-time kit grant. Continue:true because this is bookkeeping and not a decision — the instructions below still run on the same tick, so the NPC does not stand idle for a frame paying for its own book.",
+              "Sensor": { "Type": "Any" },
+              "Continue": true,
+              "Actions": [
+                { "Type": "GrantAbilities", "Abilities": { "Compute": "KitAbilities" }, "Level": { "Compute": "KitLevel" }, "Once": true },
+                { "Type": "UnlockMoves", "Moves": { "Compute": "KitMoves" }, "Once": true }
+              ]
+            },
+            {
+              "$Comment": "Retaliate: lock whoever just hurt us (friendly fire excluded), feed them to the evaluator's hostile memory, fight.",
+              "Sensor": {
+                "Type": "And",
+                "Sensors": [
+                  { "Type": "Not", "Sensor": { "Type": "Damage", "Friendly": true } },
+                  { "Type": "Damage", "Combat": true, "TargetSlot": "LockedTarget" }
+                ]
+              },
+              "Actions": [
+                { "Type": "AddToHostileTargetMemory" },
+                { "Type": "State", "State": "Combat" }
+              ]
+            },
+            {
+              "Sensor": {
+                "Reference": "Component_Sensor_Standard_Detection",
+                "Modify": {
+                  "ViewRange": { "Compute": "ViewRange" },
+                  "ViewSector": 220,
+                  "HearingRange": 10,
+                  "Attitudes": [ "Hostile" ]
+                }
+              },
+              "Actions": [ { "Type": "State", "State": "Combat" } ]
+            },
+            {
+              "Sensor": { "Type": "Any" },
+              "BodyMotion": { "Type": "Wander", "MaxHeadingChange": 60, "RelativeSpeed": 0.25 }
+            }
+          ]
+        },
+        {
+          "Sensor": { "Type": "State", "State": "Combat" },
+          "Instructions": [
+            {
+              "$Comment": "Retaliate WHILE ALREADY FIGHTING. The Idle tree has the same rule, but it only ever reaches an NPC not yet in combat — without this one, the first target it locked would be the only one it ever fought, and anybody else could beat on it indefinitely. Continue:true because this is a RETARGET and not a turn: the evaluator instruction below still runs on the same tick, so the switch costs no attack.",
+              "Sensor": {
+                "Type": "And",
+                "Sensors": [
+                  { "Type": "Not", "Sensor": { "Type": "Damage", "Friendly": true } },
+                  { "Type": "Damage", "Combat": true, "TargetSlot": "LockedTarget" }
+                ]
+              },
+              "Continue": true,
+              "Actions": [ { "Type": "AddToHostileTargetMemory" } ]
+            },
+            {
+              "$Comment": "In range: let the evaluator pick the move, and hold a fighting distance while it does. CombatAbility is the action that runs whatever the CAE chose — an evaluator with no CombatAbility instruction anywhere scores every option and then executes none of them.",
+              "Sensor": { "Type": "CombatActionEvaluator", "TargetInRange": true },
+              "HeadMotion": { "Type": "Aim" },
+              "BodyMotion": {
+                "$Comment": "Hold with strafes, press in, back off. The random timer spans desync any two of these, so two spawned together do not move as one.",
+                "Type": "Sequence",
+                "Looped": true,
+                "Motions": [
+                  {
+                    "Type": "Timer",
+                    "Time": [ 2, 4 ],
+                    "Motion": {
+                      "Type": "MaintainDistance",
+                      "DesiredDistanceRange": [ 3, 5 ],
+                      "MoveThreshold": 0.2,
+                      "RelativeForwardsSpeed": 0.6,
+                      "RelativeBackwardsSpeed": 0.6,
+                      "StrafingDurationRange": [ 0.8, 1.6 ],
+                      "StrafingFrequencyRange": [ 2, 4 ]
+                    }
+                  },
+                  {
+                    "Type": "Timer",
+                    "Time": [ 1.5, 3 ],
+                    "Motion": { "Type": "Seek", "RelativeSpeed": 1, "StopDistance": 1.5, "SlowDownDistance": 2.5 }
+                  },
+                  {
+                    "Type": "Timer",
+                    "Time": [ 2, 3.5 ],
+                    "Motion": {
+                      "Type": "MaintainDistance",
+                      "DesiredDistanceRange": [ 5.5, 8 ],
+                      "MoveThreshold": 0.3,
+                      "RelativeForwardsSpeed": 0.5,
+                      "RelativeBackwardsSpeed": 0.8,
+                      "StrafingDurationRange": [ 0.6, 1.2 ],
+                      "StrafingFrequencyRange": [ 1.5, 3 ]
+                    }
+                  }
+                ]
+              },
+              "Actions": [ { "Type": "CombatAbility" } ]
+            },
+            {
+              "$Comment": "Target out of the picked action's range: close the gap.",
+              "Sensor": { "Type": "Target", "Range": { "Compute": "EngageRange" }, "AutoUnlockTarget": true },
+              "HeadMotion": { "Type": "Aim" },
+              "BodyMotion": { "Type": "Seek", "RelativeSpeed": 1, "StopDistance": 2, "SlowDownDistance": 4 }
+            },
+            {
+              "Sensor": { "Type": "Any" },
+              "Actions": [
+                { "Type": "ReleaseTarget" },
+                { "Type": "State", "State": "Idle" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

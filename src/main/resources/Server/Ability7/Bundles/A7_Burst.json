@@ -1,0 +1,14 @@
+{
+  "$Doc": "Hit everything hostile around the current anchor. Called like an op: { \"A7_Burst\": { \"Radius\": 4, \"Amount\": 12 } }. Cause is a text param because its default is not a formula.",
+  "Params": {
+    "Radius": 3,
+    "Amount": 10,
+    "Push": 1.5,
+    "Cause": "Physical"
+  },
+  "Run": [
+    { "Select": { "Sphere": "Radius", "Filter": "Hostile", "Limit": 12 } },
+    { "Damage": { "Amount": "Amount", "Cause": "Cause" } },
+    { "Knockback": { "Strength": "Push", "Up": 0.4 } }
+  ]
+}

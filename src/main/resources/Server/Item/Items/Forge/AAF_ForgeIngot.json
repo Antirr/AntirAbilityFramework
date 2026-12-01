@@ -1,0 +1,46 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.AAF_ForgeIngot.name",
+    "Description": "server.items.AAF_ForgeIngot.description"
+  },
+  "Icon": "Icons/ItemsGenerated/Ingredient_Bar_Iron.png",
+  "Model": "Resources/Materials/Ingot.blockymodel",
+  "Texture": "Resources/Materials/Ingot_Textures/Iron.png",
+  "Categories": [
+    "Hytale.Miscellaneous"
+  ],
+  "MaxStack": 16,
+  "ItemLevel": 1,
+  "PlayerAnimationsId": "Item",
+  "IconProperties": {
+    "Scale": 1,
+    "Translation": [
+      0,
+      -3
+    ],
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ]
+  },
+  "Reticle": "DefaultMelee",
+  "Interactions": {
+    "Use": "AAF_ForgePlace"
+  },
+  "Extensions": {
+    "Forge": {
+      "Recipe": "iron_sword",
+      "Hits": 0
+    },
+    "ForgeDisplay": {
+      "Scale": 1.5,
+      "Pitch": 0,
+      "Yaw": 90,
+      "Roll": 0,
+      "YOffset": 0
+    }
+  },
+  "ItemSoundSetId": "ISS_Items_Metal",
+  "Quality": "Common"
+}

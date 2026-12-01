@@ -1,0 +1,6 @@
+{
+  "$Comment": "The layer key. Casts nothing ever: held, it re-points the four slot keys and the Pick at the utility bars. The Name is what every Chord in this kit matches.",
+  "Type": "Modifier",
+  "Name": "Alt",
+  "AllowIndefiniteHold": true
+}

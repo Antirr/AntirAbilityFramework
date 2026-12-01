@@ -1,0 +1,1641 @@
+$C = "../Common.ui";
+
+// ======================== ANTIR RADIAL MENU ========================
+// The shared wheel template for every radial in the framework. Driven entirely from
+// RadialMenuPage; nothing here is positioned for a particular menu.
+//
+// ---- SLICES ARE REAL WEDGES ----
+// Each #RadialSlotN is an annular sector, not a tile. The mask for it is chosen at runtime
+// from Radial/Wedges/Inner/N<count>/S<index>.png for ring 0, and Radial/Wedges/Ring<n>/A<key>.png
+// for the rings above it — one rendered set per slice count, so a two-slice wheel gets two
+// half-rings, a three-slice wheel gets thirds, and a nine-slice wheel gets ninths. The shipped
+// CommandWheelSliceN art could not do this: it is baked at eight fixed 45-degree rotations, and
+// none of our counts except eight land on that grid.
+//
+// The masks are white silhouettes; Java tints them per state. The DEFAULT and HOVERED tints
+// both live on the button, so hovering lights the whole wedge instantly on the client with no
+// server round trip — the thing a wheel most needs to feel responsive.
+//
+// ---- GEOMETRY IS OWNED BY JAVA ----
+// Every Anchor below is a placeholder. RadialMenuPage writes each slot's box from the
+// generated WedgeAtlas (the exact crop the renderer used) and each icon/caption/badge from
+// the slice's centroid. Whole-object anchor writes work through setObject even though the
+// ".Anchor.Width" sub-property form does not.
+//
+//   hub      r   0..150   dead zone, readout, and cancel target
+//   ring 0   r 155..265   slots 0-8    the menu's own entries
+//   ring 1   r 270..380   slots 9-17   an expanded entry's children
+//   ring 2   r 385..495   slots 18-26  and theirs
+//
+// Three rings is what the 1000px canvas affords once each ring keeps the ~95px of radial
+// thickness the stacked icon/caption/badge needs. The wheel used to run two rings at 180..320
+// and 332..480, so a plain one-ring menu is now visibly tighter as well.
+//
+// Icons, captions and badges are SIBLINGS of the wedges, not children: a wedge's crop box is
+// its bounding rectangle, whose centre is nowhere near the slice's visual centre, so anything
+// parented to it would sit visibly off to one side.
+
+@WheelSounds = (
+  Activate: (
+    SoundPath: "Sounds/ButtonsLightActivate.ogg",
+    MinPitch: -0.3,
+    MaxPitch: 0.3,
+    Volume: 4
+  ),
+  MouseHover: (
+    SoundPath: "Sounds/ButtonsLightHover.ogg",
+    Volume: 6
+  )
+);
+
+// Resting look only — Java rewrites all four states per slice with the right wedge mask for
+// the current count, and always sends the texture path alongside the colour because a
+// Background write replaces the whole patch style.
+@SliceButtonStyle = ButtonStyle(
+  Default: (Background: (Color: #00000000)),
+  Hovered: (Background: (Color: #00000000)),
+  Pressed: (Background: (Color: #00000000)),
+  Disabled: (Background: (Color: #00000000)),
+  Sounds: @WheelSounds
+);
+
+// Two points smaller than the two-ring wheel used: the rings lost ~30px of thickness each to
+// make room for the third, and a caption sized for the old band wrapped to three lines in the new one.
+@SliceLabelStyle = LabelStyle(
+  FontSize: 13,
+  RenderBold: true,
+  TextColor: #e8eef6,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.9),
+  Wrap: true,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 9
+);
+
+@SliceBadgeStyle = LabelStyle(
+  FontSize: 13,
+  RenderBold: true,
+  TextColor: #ffe1a8,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.9)
+);
+
+@HubTitleStyle = LabelStyle(
+  FontSize: 14,
+  RenderBold: true,
+  RenderUppercase: true,
+  TextColor: #8fa0b8,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.7)
+);
+
+@HubNameStyle = LabelStyle(
+  FontSize: 22,
+  RenderBold: true,
+  TextColor: #ffffff,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.8),
+  Wrap: true,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 13
+);
+
+@HubDescStyle = LabelStyle(
+  FontSize: 13,
+  TextColor: #a9b6c8,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.7),
+  Wrap: true,
+  ShrinkTextToFit: true,
+  MinShrinkTextToFitFontSize: 10
+);
+
+@HubCostStyle = LabelStyle(
+  FontSize: 14,
+  RenderBold: true,
+  TextColor: #ccb588,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center,
+  OutlineColor: #000000(0.8)
+);
+
+@HubPageStyle = LabelStyle(
+  FontSize: 14,
+  RenderBold: true,
+  TextColor: #8fa0b8,
+  HorizontalAlignment: Center,
+  VerticalAlignment: Center
+);
+
+$C.@PageOverlay {
+  LayoutMode: MiddleCenter;
+
+  Group #RadialRoot {
+    Anchor: (Width: 1000, Height: 1000);
+
+    // ======================== RING 0 WEDGES (slots 0-8) ========================
+    Group #RadialSlot0 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton0 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim0 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown0 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError0 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot1 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton1 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim1 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown1 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError1 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot2 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton2 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim2 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown2 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError2 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot3 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton3 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim3 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown3 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError3 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot4 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton4 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim4 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown4 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError4 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot5 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton5 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim5 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown5 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError5 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot6 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton6 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim6 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown6 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError6 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot7 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton7 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim7 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown7 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError7 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot8 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton8 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim8 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown8 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError8 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    // ======================== RING 1 WEDGES (slots 9-17) ========================
+    Group #RadialSlot9 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton9 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim9 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown9 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError9 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot10 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton10 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim10 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown10 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError10 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot11 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton11 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim11 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown11 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError11 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot12 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton12 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim12 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown12 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError12 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot13 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton13 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim13 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown13 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError13 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot14 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton14 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim14 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown14 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError14 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot15 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton15 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim15 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown15 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError15 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot16 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton16 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim16 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown16 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError16 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot17 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton17 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim17 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown17 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError17 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    // ======================== RING 2 WEDGES (slots 18-26) ========================
+    Group #RadialSlot18 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton18 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim18 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown18 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError18 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot19 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton19 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim19 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown19 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError19 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot20 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton20 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim20 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown20 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError20 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot21 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton21 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim21 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown21 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError21 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot22 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton22 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim22 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown22 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError22 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot23 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton23 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim23 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown23 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError23 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot24 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton24 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim24 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown24 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError24 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot25 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton25 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim25 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown25 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError25 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    Group #RadialSlot26 {
+      Anchor: (Left: 0, Top: 0, Width: 8, Height: 8);
+      Visible: false;
+
+      Button #RadialSlotButton26 {
+        Anchor: (Full: 0);
+        Style: @SliceButtonStyle;
+      }
+
+      Group #RadialSlotRim26 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+      }
+
+      ProgressBar #RadialSlotCooldown26 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Direction: Start;
+        Alignment: Vertical;
+        Value: 0;
+        Visible: false;
+      }
+
+      Group #RadialSlotError26 {
+        Anchor: (Full: 0);
+        HitTestVisible: false;
+        Visible: false;
+      }
+    }
+
+    // ======================== SLICE CONTENT ========================
+    // Anchored at each wedge's centroid by Java, over the top of the wedges above.
+    Group #RadialSlotIcon0 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel0 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge0 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon1 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel1 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge1 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon2 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel2 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge2 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon3 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel3 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge3 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon4 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel4 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge4 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon5 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel5 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge5 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon6 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel6 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge6 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon7 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel7 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge7 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon8 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel8 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge8 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon9 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel9 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge9 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon10 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel10 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge10 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon11 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel11 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge11 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon12 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel12 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge12 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon13 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel13 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge13 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon14 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel14 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge14 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon15 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel15 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge15 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon16 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel16 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge16 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon17 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel17 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge17 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon18 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel18 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge18 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon19 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel19 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge19 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon20 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel20 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge20 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon21 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel21 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge21 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon22 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel22 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge22 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon23 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel23 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge23 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon24 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel24 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge24 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon25 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel25 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge25 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Group #RadialSlotIcon26 {
+      Anchor: (Left: 0, Top: 0, Width: 40, Height: 40);
+      HitTestVisible: false;
+      Visible: false;
+    }
+
+    Label #RadialSlotLabel26 {
+      Anchor: (Left: 0, Top: 0, Width: 120, Height: 28);
+      HitTestVisible: false;
+      Style: @SliceLabelStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    Label #RadialSlotBadge26 {
+      Anchor: (Left: 0, Top: 0, Width: 88, Height: 18);
+      HitTestVisible: false;
+      Style: @SliceBadgeStyle;
+      Text: "";
+      Visible: false;
+    }
+
+    // ======================== HUB ========================
+    // The dead zone, drawn last so it sits over ring 0's inner edge. Doubles as the readout for
+    // whatever slice is hovered and as the cancel target — clicking the middle of a wheel to
+    // dismiss it is the one gesture every radial menu shares, so #RadialCancelButton fills it
+    // and sits underneath the real controls.
+    //
+    // 300px, down from 340: the third ring had to come from somewhere, and the hub was the only
+    // part of the wheel whose contents could be re-flowed rather than made unreadable.
+    //
+    // Everything inside is kept within the inscribed area of a 300px CIRCLE, not the square:
+    // the hub art is round, so a full-width label would hang out over open air. The rows near the
+    // top and bottom are narrower than the middle ones for exactly that reason.
+    Group #RadialHub {
+      Anchor: (Left: 350, Top: 350, Width: 300, Height: 300);
+      Background: (TexturePath: "CommandWheelCenterPanel.png");
+
+      Button #RadialCancelButton {
+        Anchor: (Full: 0);
+        Style: ButtonStyle(
+          Default: (Background: (Color: #00000000)),
+          Hovered: (Background: (Color: #ffffff(0.04))),
+          Pressed: (Background: (Color: #ffffff(0.08))),
+          Sounds: @WheelSounds
+        );
+      }
+
+      Label #RadialTitle {
+        Anchor: (Left: 56, Top: 36, Width: 188, Height: 24);
+        HitTestVisible: false;
+        Style: @HubTitleStyle;
+        Text: "";
+      }
+
+      Label #RadialHoverName {
+        Anchor: (Left: 33, Top: 66, Width: 234, Height: 46);
+        HitTestVisible: false;
+        Style: @HubNameStyle;
+        Text: "";
+      }
+
+      Label #RadialHoverDesc {
+        Anchor: (Left: 25, Top: 116, Width: 250, Height: 40);
+        HitTestVisible: false;
+        Style: @HubDescStyle;
+        Text: "";
+      }
+
+      Label #RadialHoverCost {
+        Anchor: (Left: 25, Top: 160, Width: 250, Height: 20);
+        HitTestVisible: false;
+        Style: @HubCostStyle;
+        Text: "";
+      }
+
+      // Pops ONE level of the expansion trail, not all of them — with three rings the wheel can be
+      // two deep, and a Back that jumped straight to the root would make the middle ring a place
+      // you can only leave by starting over.
+      TextButton #RadialBackButton {
+        Anchor: (Left: 95, Top: 186, Width: 110, Height: 32);
+        Style: $C.@SmallDefaultTextButtonStyle;
+        Text: "Back";
+        Visible: false;
+      }
+
+      // Pager. Hidden whole when a wheel fits on one page, which is the common case. It drives
+      // whichever ring is DEEPEST, since that is the one the player is reading.
+      Group #RadialPager {
+        Anchor: (Left: 58, Top: 224, Width: 184, Height: 32);
+        Visible: false;
+
+        TextButton #RadialPrevButton {
+          Anchor: (Left: 0, Top: 0, Width: 40, Height: 32);
+          Style: $C.@SmallDefaultTextButtonStyle;
+          Text: "<";
+        }
+
+        Label #RadialPageLabel {
+          Anchor: (Left: 44, Top: 0, Width: 96, Height: 32);
+          HitTestVisible: false;
+          Style: @HubPageStyle;
+          Text: "";
+        }
+
+        TextButton #RadialNextButton {
+          Anchor: (Left: 144, Top: 0, Width: 40, Height: 32);
+          Style: $C.@SmallDefaultTextButtonStyle;
+          Text: ">";
+        }
+      }
+    }
+  }
+}

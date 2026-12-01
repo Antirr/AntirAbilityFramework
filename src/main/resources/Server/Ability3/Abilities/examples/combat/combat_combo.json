@@ -1,0 +1,83 @@
+{
+  "$Comment": "The Combat item's DEFAULT selected ability. Primary walks a light combo, Secondary a heavy one; each strike is a RunBundle of combat_card (the 'combat card'). Chaining uses the Channel Binds idiom (rt_grab's grip->throw pattern): a stage arms the NEXT stage on its slot for a short window (the Channel Duration) and the bind auto-clears on any end, so letting the window lapse reverts to stage 1 with no counter; each stage StopRunners its combo lane before re-arming (RunnerOps.end is synchronous, so clearBinds lands before the new bind). The base 3-hit light combo is available at LEVEL 1; leveling EXTENDS the chain: a 4th hit unlocks at level 3, a 5th at level 5 (per-move Unlock AbilityLevel — a locked next stage is skipped, so the combo simply ends at the highest unlocked hit). When a Grab succeeds it SelectAbility's itself, so Primary/Secondary temporarily leave this ability for Throw/Hold.",
+  "Type": "Ability",
+  "DisplayName": "Combat",
+  "Abstract": true,
+  "Description": "Unarmed combat: Primary = light combo (3 hits, extends to 5 as you level), Secondary = heavy combo.",
+  "MaxLevel": 5,
+  "Tags": { "Ability": ["Melee", "Physical", "Combat"] },
+  "Moves": {
+    "Light1": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Primary" } ],
+      "Cooldown": { "Seconds": 0.2 },
+      "OnExecute": [
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingLeft", "direction": "ToLeft", "damage": 4, "yaw": -25 } },
+        { "Type": "Channel", "Lane": "ComboLight", "Band": "ActiveState", "Duration": 0.7,
+          "IntervalSeconds": 1.0, "Interruptible": false, "Binds": { "Primary": "Light2" } }
+      ]
+    },
+    "Light2": {
+      "Cooldown": { "Seconds": 0.2 },
+      "OnExecute": [
+        { "Type": "StopRunners", "Lanes": ["ComboLight"] },
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingRight", "direction": "ToRight", "damage": 5, "yaw": -25 } },
+        { "Type": "Channel", "Lane": "ComboLight", "Band": "ActiveState", "Duration": 0.7,
+          "IntervalSeconds": 1.0, "Interruptible": false, "Binds": { "Primary": "Light3" } }
+      ]
+    },
+    "Light3": {
+      "Cooldown": { "Seconds": 0.25 },
+      "OnExecute": [
+        { "Type": "StopRunners", "Lanes": ["ComboLight"] },
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingUpLeft", "direction": "ToLeft", "damage": 7, "arc": 80, "reach": 3.3 } },
+        { "Type": "Channel", "Lane": "ComboLight", "Band": "ActiveState", "Duration": 0.7,
+          "IntervalSeconds": 1.0, "Interruptible": false, "Binds": { "Primary": "Light4" } }
+      ]
+    },
+    "Light4": {
+      "Unlock": [ { "Type": "AbilityLevel", "Ability": "combat_combo", "AtLeast": 3 } ],
+      "Cooldown": { "Seconds": 0.3 },
+      "OnExecute": [
+        { "Type": "StopRunners", "Lanes": ["ComboLight"] },
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingUpRight", "direction": "ToRight", "damage": 9, "arc": 70, "reach": 3.3,
+                   "windup": 0.12, "knockForward": 3, "knockUp": 5 } },
+        { "Type": "Channel", "Lane": "ComboLight", "Band": "ActiveState", "Duration": 0.8,
+          "IntervalSeconds": 1.0, "Interruptible": false, "Binds": { "Primary": "Light5" } }
+      ]
+    },
+    "Light5": {
+      "Unlock": [ { "Type": "AbilityLevel", "Ability": "combat_combo", "AtLeast": 5 } ],
+      "Cooldown": { "Seconds": 0.45 },
+      "OnExecute": [
+        { "Type": "StopRunners", "Lanes": ["ComboLight"] },
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingUpLeft", "direction": "ToLeft", "damage": 15, "arc": 110, "reach": 3.6,
+                   "windup": 0.16, "knockForward": 9, "knockUp": 3, "swingSound": "SFX_Longsword_Special_Swing" } }
+      ]
+    },
+    "Heavy1": {
+      "Triggers": [ { "Type": "Interaction", "Slot": "Secondary" } ],
+      "Cooldown": { "Seconds": 0.45 },
+      "OnExecute": [
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingUpRight", "direction": "ToRight", "damage": 8, "windup": 0.14,
+                   "reach": 3.5, "arc": 100, "knockForward": 3, "knockUp": 0.6, "swingSound": "SFX_Longsword_Special_Swing" } },
+        { "Type": "Channel", "Lane": "ComboHeavy", "Band": "ActiveState", "Duration": 0.9,
+          "IntervalSeconds": 1.0, "Interruptible": false, "Binds": { "Secondary": "Heavy2" } }
+      ]
+    },
+    "Heavy2": {
+      "Cooldown": { "Seconds": 0.6 },
+      "OnExecute": [
+        { "Type": "StopRunners", "Lanes": ["ComboHeavy"] },
+        { "Type": "RunBundle", "Bundle": "Combat_Card",
+          "Set": { "anim": "SwingUpLeft", "direction": "ToLeft", "damage": 16, "windup": 0.2,
+                   "reach": 3.6, "arc": 120, "knockForward": 8, "knockUp": 3 } }
+      ]
+    }
+  }
+}

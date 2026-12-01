@@ -1,0 +1,18 @@
+{
+  "Type": "Ability",
+  "MaxLevel": 1,
+  "Tags": {"Ability": ["Utility"]},
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Disable", "Target": "Caster", "Volume": 0.8 },
+    {
+      "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 40.0,
+                 "Filter": { "OwnedByCaster": true, "IsConstruct": true } },
+      "Actions": [
+        { "Type": "ToggleSuspend", "Channels": ["Motion", "Actions"] },
+        { "Type": "SpawnParticle", "Particle": "Rings_Rings_Ice", "Target": "Targets", "Scale": 0.8 }
+      ]
+    }
+  ]
+}

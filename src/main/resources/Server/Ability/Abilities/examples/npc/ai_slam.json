@@ -1,0 +1,82 @@
+{
+  "$Comment": "THE WIND-UP — the file that proves an NPC hold is a real held button rather than a number posted after the fact. Three named Charge steps of 0.8s each, and $Charge counts how many of them this press actually crossed. Nothing here knows an NPC is casting it; a player holding the same button walks the same ladder at the same times.",
+
+  "$TwoWaysToPressIt": "Both CAE spellings drive this one file, and the difference between them is the whole lesson:\n\n  · CAE_AAF_Caster presses it with \"ChargeSeconds\": 2.0 and \"Target\": \"Self\". A timed self-targeted press stays the evaluator's CURRENT action, so the NPC visibly commits — it stops choosing for two seconds, crosses steps I and II, and lets go on the clock. That is the wind-up you can read from across the room.\n\n  · CAE_AAF_Channeler presses it with \"Hold\": true and lets a separate ReleaseAbility option decide when to let go. A held press is always fire-and-forget, because something else has to be free to make that decision. It backs away while charging and releases when the target closes — which a posted charge number could never express, since the decision happens after the press.\n\nSame ability, same ladder, two different fights.",
+
+  "$Stances": "Quick and Heavy exist so SetAbilityState and the AbilityState condition have something real to switch, and so the switch is VISIBLE in the damage rather than only in a log line. State reads as the declared INDEX — Quick is 0 because it is declared first, Heavy is 1 — so a formula can scale by stance without a branch. Declaration order is the contract here: put a third stance between them and every formula below changes meaning, which is why the two that matter sit at the ends.",
+
+  "DisplayName": "Slam",
+  "Description": "A charged ground slam. Winds up in three steps and hits harder for each one crossed.",
+
+  "$Level": "MaxLevel 3 is here so a role can hand this out at a rank — AAF_Test_Channeler and AAF_Test_Warden learn it as \"ai_slam:3\", the per-entry form GrantAbilities takes. Without a MaxLevel an ability tops out at 1 and that suffix silently means nothing, which is the trap: the grant succeeds, the NPC casts, and the number it was granted at was never real.",
+
+  "MaxLevel": 3,
+
+  "Tags": { "Ability": [ "Example", "Npc" ] },
+
+  "Params": {
+    "$Base": "One entry per level. A Param is folded by level at compile time, so @Base costs nothing at cast time and a role granting this at 3 gets the level-3 row baked into its own compiled copy.",
+    "Base": [ 12, 18, 26 ]
+  },
+
+  "States": {
+    "Quick": {
+      "Display": "Quick",
+      "$Note": "First declared, so a fresh library row is armed with it and an NPC that never calls SetAbilityState fights in this one forever.",
+      "OnEnter": [
+        { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Volume": 0.6 } }
+      ]
+    },
+    "Heavy": {
+      "Display": "Heavy",
+      "OnEnter": [
+        { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Volume": 1.0 } },
+        { "SpawnParticle": { "Particle": "Fire_ChargeOrange", "Scale": 0.9, "At": { "Offset": { "Up": 1.0 } } } }
+      ]
+    }
+  },
+
+  "Resources": {
+    "Cooldown": { "Duration": 8 }
+  },
+
+  "Execute": [
+    {
+      "$Comment": "Each Step's Time is that SEGMENT's length, not a cumulative threshold — the chain is literally consecutive holds with the crossing actions in between. So 0.8 three times is a ladder at 0.8s, 1.6s and 2.4s, and a two-second timed press lands between the second and third rung with $Charge == 2.",
+      "$Hang": "On, so a hold that reaches the top SITS there instead of falling through and firing on its own. That is what lets the Channeler's ReleaseAbility own the decision — without it, a held press would fire itself at 2.4s and the release option would find nothing to let go of.",
+      "Charge": {
+        "Steps": {
+          "Gather": { "Time": 0.8, "Do": [
+            { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Volume": 0.5 } },
+            { "SpawnParticle": { "Particle": "Fire_ChargeOrange", "Scale": 0.5, "At": { "Offset": { "Up": 1.0 } } } }
+          ] },
+          "Compress": { "Time": 0.8, "Do": [
+            { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Volume": 0.7 } },
+            { "SpawnParticle": { "Particle": "Fire_ChargeOrange", "Scale": 0.9, "At": { "Offset": { "Up": 1.0 } } } }
+          ] },
+          "Break": { "Time": 0.8, "Do": [
+            { "PlaySound": { "Sound": "SFX_Avatar_Powers_Enable", "Volume": 1.0 } },
+            { "SpawnParticle": { "Particle": "Fire_ChargeOrange", "Scale": 1.4, "At": { "Offset": { "Up": 1.0 } } } }
+          ] }
+        }
+      },
+      "Hang": true
+    },
+
+    { "PlayAnimation": "SwingDown" },
+    { "PlaySound": { "Sound": "SFX_Light_Melee_T1_Lunge" } },
+    { "SpawnParticle": { "Particle": "Impact_Explosion", "Scale": "0.8 + 0.25 * $Charge" } },
+    { "ScreenShake": { "Effect": "Impact", "Radius": 16, "Falloff": true } },
+
+    {
+      "$Comment": "One Explosion rather than a Query/ForEach pair with a Knockback inside it, because a slam has ONE centre and its radius, its damage and its shove all have to agree about the same distance. Split across three verbs that distance is written twice and the two drift the first time somebody retunes one.",
+      "$Formula": "Three inputs, three different lifetimes, and that is the thing worth reading here. @Base is BAKED at compile time from the level the ability was learned at. $Charge is the tiers this press crossed (0-3), settled when the button came up. State is the stance index (Quick 0, Heavy 1) and is read live on the tick the slam lands, so a stance armed mid-wind-up still counts. Same compiled program: a tapped Quick slam at level 1 does 12, a fully-held Heavy one at level 3 does 54.",
+      "Explosion": {
+        "Radius": "3.5 + 0.5 * $Charge + State",
+        "Damage": "@Base + 6 * $Charge + 10 * State",
+        "Knockback": "4 + 2 * State",
+        "Cause": "Physical"
+      }
+    }
+  ]
+}

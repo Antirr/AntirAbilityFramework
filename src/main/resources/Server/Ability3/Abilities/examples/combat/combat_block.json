@@ -1,0 +1,59 @@
+{
+  "$Comment": "Reference authoring for the Guard action: a hold-to-block stance. The Duration-0 Channeled is the press/release Hold door, Guard raises the GuardState in OnStart and EndGuard drops it in OnEnd. Three rules this example exists to demonstrate. (1) Cleanup belongs in OnEnd, which runs on release, completion AND interrupt — the post-channel payload only runs on a clean finish, so a guard cleaned up there survives an interrupt as a stuck pose and a permanent GuardState. (2) ItemAnimations must be NAMED: the shipped 'Sword'/'Shield' Guard entries are Looping:true, whereas omitting it resolves against the DEFAULT animation set and the pose plays once, which is what makes a block read as a one-shot attack. (3) Interruptible must be false — a blocked hit still reaches the interrupt system at its full amount (Fold runs later), so an interruptible guard drops on the first hit it blocks. Mitigation itself is GuardSystem's: it is frontal-arc gated, contributes into the DamageModifiers accumulator, and consumes the parry window on the first hit it answers.",
+  "Type": "Ability",
+  "DisplayName": "Combat Block",
+  "Description": "Hold to guard: heavy damage reduction while held, a parry in the opening moment. Drains stamina.",
+  "MaxLevel": 3,
+  "Tags": { "Ability": ["Hold", "Defense", "Combat"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "Abstract": true,
+  "RecoverySeconds": 0.4,
+  "Execute": [
+    { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 4 } },
+    {
+      "Type": "Channeled",
+      "Duration": 0,
+      "IntervalSeconds": 1.0,
+      "Interruptible": false,
+      "OnStart": [
+        {
+          "Type": "Guard",
+          "Target": "Self",
+          "ConeDegrees": 90,
+          "ParrySeconds": [0.30, 0.40, 0.50],
+          "DamageMultiplier": 0.5,
+          "ParryDamageMultiplier": 0.0,
+          "ReflectPercent": 0.15,
+          "StaminaPerHit": 6,
+          "BlockSound": "SFX_Light_Melee_T1_Block",
+          "BlockParticle": "Shield_Block",
+          "ParrySound": "SFX_Light_Melee_T2_Guard_Hit",
+          "ParryParticle": "Shield_Block",
+          "BreakSound": "SFX_Shield_T1_Break",
+          "OnParry": "Guard_Parried",
+          "OnBreak": "Guard_Broken"
+        },
+        {
+          "Type": "PlayAnimation",
+          "Slot": "Action",
+          "ItemAnimations": "Sword",
+          "Animation": "Guard",
+          "Target": "Caster",
+          "SendToSelf": true,
+          "ClearOnFinish": false
+        },
+        { "Type": "PlaySound", "Sound": "SFX_Light_Melee_T2_Block", "Target": "Self", "Volume": 0.8 }
+      ],
+      "OnTick": [ {
+        "Type": "If",
+        "If": { "Type": "Cost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 2 } },
+        "Then": [ { "Type": "ApplyCost", "Cost": { "Type": "Stat", "Stat": "Stamina", "Amount": 2 } } ],
+        "Else": [ { "Type": "EndCast", "Complete": true } ]
+      } ],
+      "OnEnd": [
+        { "Type": "EndGuard", "Target": "Self" },
+        { "Type": "StopAnimation", "Slot": "Action", "Target": "Caster", "SendToSelf": true }
+      ]
+    }
+  ]
+}

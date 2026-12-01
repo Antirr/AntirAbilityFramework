@@ -1,0 +1,9 @@
+{
+  "Textures": [
+    {
+      "All": "BlockTextures/Fluid_Water.png"
+    }
+  ],
+  "Material": "Solid",
+  "Opacity": "Transparent"
+}

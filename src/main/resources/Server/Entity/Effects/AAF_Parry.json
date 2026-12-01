@@ -1,0 +1,12 @@
+{
+  "$Comment": "The opening parry window of combat_block — a short burst of near-total Physical negation applied at the start of the guard. Self-expires after Duration seconds so blocking past it falls back to AAF_Guard's partial mitigation.",
+  "Infinite": false,
+  "Duration": 0.3,
+  "OverlapBehavior": "Overwrite",
+  "RemovalBehavior": "Complete",
+  "DamageResistance": {
+    "Physical": [
+      { "Amount": 1.0, "CalculationType": "Percent" }
+    ]
+  }
+}

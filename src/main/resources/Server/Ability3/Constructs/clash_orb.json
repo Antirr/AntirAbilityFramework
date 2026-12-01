@@ -1,0 +1,59 @@
+{
+  "Type": "Construct",
+  "$Comment": "PROTOTYPE beam-clash test orb (see test_clash ability). Slow projectile so two shots can be aimed head-on; Power arrives per spawn via SpawnConstruct Capture. AllowSameOwner lets one tester clash their own casts. All transition VFX/sound are authored in the Clash behavior's On* action lists; the sphere of stalemate AoE damage is the system's built-in.",
+  "MaxLevel": 5,
+  "LifetimeSeconds": 12.0,
+  "Model": "Arcane_Blue_Orb",
+  "Behaviors": [
+    { "Type": "Projectile", "Speed": 8.0, "HitRadius": 0.5, "EntityHit": "Despawn", "BlockHit": "Despawn" },
+    { "Type": "Clash",
+      "DetectRadius": 1.2,
+      "PowerKey": "Power",
+      "Power": 100,
+      "PushThreshold": 0.10,
+      "DominateRatio": 2.5,
+      "MaxPushSpeed": 6.0,
+      "StalemateSeconds": 4.0,
+      "ExplodeMode": "Highest",
+      "ExplodeScale": 1.5,
+      "ExplodeRadius": 4.0,
+      "RadiusPerPower": 0.03,
+      "MaxExplodeRadius": 12.0,
+      "Jitter": 0.15,
+      "ClashParticle": "Explosion_Small",
+      "ParticleSeconds": 0.25,
+      "AllowSameOwner": true,
+      "OnStart": [
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral_Open", "Target": "Self" }
+      ],
+      "OnWin": [
+        { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Target": "Self" }
+      ],
+      "OnLose": [
+        { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" },
+        { "Type": "PlaySound", "Sound": "SFX_Fireball_Death", "Target": "Self" }
+      ],
+      "OnStalemate": [
+        { "Type": "SpawnParticle", "Particle": "VoidImpact", "Target": "Self", "Scale": 1.5 },
+        { "Type": "PlaySound", "Sound": "SFX_Portal_Neutral", "Target": "Self" },
+        { "Type": "CameraShake", "Effect": "Mace_Explode", "Target": "Self" }
+      ] }
+  ],
+  "OnTick": {
+    "IntervalSeconds": 0.2,
+    "Actions": [
+      { "Type": "SpawnParticle", "Particle": "Azure_Spiral", "Target": "Self", "Scale": 0.5 }
+    ]
+  },
+  "OnHitEntity": [
+    { "Type": "ForEachTarget",
+      "Query": { "Type": "Sphere", "Radius": 2.0 },
+      "Actions": [
+        { "Type": "DealDamage", "Base": 20, "Cause": "Physical" }
+      ] },
+    { "Type": "SpawnParticle", "Particle": "Explosion_Small", "Target": "Self" }
+  ],
+  "OnExpire": [
+    { "Type": "SpawnParticle", "Particle": "Impact_Explosion", "Target": "Self", "Scale": 0.7 }
+  ]
+}

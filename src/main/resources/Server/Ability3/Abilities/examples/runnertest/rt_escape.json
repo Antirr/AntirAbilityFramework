@@ -1,0 +1,17 @@
+{
+  "Type": "Ability",
+  "DisplayName": "RT Escape",
+  "Description": "Runner test: instant escape art. A ONE-SHOT occupies no lane, so it fires even while Held/Thrown block suspending casts. Stops the Held/Thrown runners (its cascade unwinds anchored state), strips the grabbed/thrown effect so you can move again, and kills your momentum.",
+  "Tags": { "Ability": ["RunnerTest"] },
+  "Cooldown": { "Seconds": 1.0 },
+  "OnExecute": [
+    { "Type": "StopRunners", "Lanes": ["Held", "Thrown"], "Band": "External" },
+    { "Type": "RemoveEffect", "Effect": "AAF_Grabbed", "Target": "Caster" },
+    { "Type": "RemoveEffect", "Effect": "AAF_Thrown", "Target": "Caster" },
+    { "Type": "ApplyVelocity", "Forward": 0, "Target": "Caster", "Mode": "Set" },
+    { "Type": "PlaySound", "Sound": "SFX_Avatar_Powers_Enable_Local", "Mode": "Local", "Target": "Caster" },
+    { "Type": "SpawnParticle", "Particle": "Fire_AoE", "Target": "Caster", "YOffset": 1.0, "Color": "gold" },
+    { "Type": "CameraShake", "Effect": "Impact_Light", "Target": "Caster" },
+    { "Type": "Notify", "Text": "Broke free! Held/Thrown stopped, momentum killed." }
+  ]
+}

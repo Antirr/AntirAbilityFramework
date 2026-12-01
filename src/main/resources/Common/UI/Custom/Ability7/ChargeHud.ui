@@ -1,0 +1,82 @@
+// ability7 charge bar (server driven). One bar for the whole charge with a mark at every stage, the
+// last reached stage's name above it, sitting just below the crosshair. Fill width and mark positions are
+// pushed by ChargeHud.java; TRACK_W there must match the track Width below. Solid-colour groups only, no textures.
+//
+// The root fills the screen and centres #A7ChargeInner on it, so the crosshair is at (130, 40) in the inner box;
+// everything inside is placed in its lower half.
+
+Group #A7Charge {
+    Anchor: (Full: 0);
+    LayoutMode: CenterMiddle;
+    HitTestVisible: false;
+    Visible: false;
+
+    Group #A7ChargeInner {
+        Anchor: (Width: 260, Height: 80);
+
+        Label #A7ChargeName {
+            Anchor: (Top: 46, Left: 0, Right: 0, Height: 18);
+            Style: (FontSize: 14, TextColor: #ffe79a, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+            Text: "";
+        }
+
+        Group #A7ChargeTrack {
+            Anchor: (Top: 68, Left: 10, Width: 240, Height: 8);
+            Background: #10131a(0.75);
+
+            Group #A7ChargeFill {
+                Anchor: (Left: 0, Top: 0, Width: 0, Bottom: 0);
+                Background: #7fd0ff;
+                HitTestVisible: false;
+            }
+            Group #A7Mark0 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark1 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark2 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark3 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark4 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark5 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark6 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+            Group #A7Mark7 {
+                Anchor: (Left: 0, Top: 0, Width: 2, Bottom: 0);
+                Background: #ffffff;
+                Visible: false;
+                HitTestVisible: false;
+            }
+        }
+    }
+}

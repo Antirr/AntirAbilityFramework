@@ -1,0 +1,70 @@
+$Style = "Styles.ui";
+
+// One tile: a group on the hub, or a config section inside a group.
+//
+// Java sets #CardName / #CardDesc / #CardCount, fills #CardIcon with a real game item (the engine
+// draws its generated icon), tints the #CardAccent edge stripe, and shows #CardBadge when anything
+// behind the tile has been moved off its coded default.
+//
+// The button is declared LAST and transparent so it sits on top of the artwork without hiding it:
+// its hovered state is a white wash, which brightens the whole card.
+
+// Bound first: a texture path containing "../" must be a quoted string, and `.` parses as an
+// expression operator if written bare.
+@IconSlotPatch = "../../Common/ContainerPanelPatch.png";
+
+Group {
+    Anchor: (Width: 336, Height: 124, Right: 12, Bottom: 12);
+
+    Group {
+        Anchor: (Full: 0);
+        Background: #0b141f(0.92);
+
+        Group #CardAccent { Anchor: (Left: 0, Top: 0, Bottom: 0, Width: 3); Background: #ccb588; }
+
+        // The icon sits in the game's own recessed slot frame, so it reads as an item rather than as
+        // a floating sprite: the same frame the inventory uses.
+        ItemGrid #CardIcon {
+            Anchor: (Left: 14, Top: 12, Width: 38, Height: 38);
+            SlotsPerRow: 1;
+            AreItemsDraggable: false;
+            DisplayItemQuantity: false;
+            Style: (
+                SlotSize: 38,
+                SlotIconSize: 32,
+                SlotSpacing: 0,
+                SlotBackground: @IconSlotPatch
+            );
+        }
+
+        Label #CardName {
+            Anchor: (Left: 62, Top: 12, Right: 96, Height: 22);
+            Style: (FontSize: 15, TextColor: #ffffff, RenderBold: true, HorizontalAlignment: Start, VerticalAlignment: Center, Wrap: true);
+            Text: "";
+        }
+
+        Label #CardBadge {
+            Anchor: (Right: 14, Top: 14, Width: 82, Height: 16);
+            Style: (FontSize: 10, TextColor: #ffc46a, RenderUppercase: true, LetterSpacing: 1, HorizontalAlignment: End, VerticalAlignment: Center);
+            Text: "";
+            Visible: false;
+        }
+
+        Label #CardCount {
+            Anchor: (Left: 62, Top: 34, Right: 14, Height: 14);
+            Style: (FontSize: 10, TextColor: #ccb588, LetterSpacing: 1, RenderUppercase: true, HorizontalAlignment: Start, VerticalAlignment: Center);
+            Text: "";
+        }
+
+        Label #CardDesc {
+            Anchor: (Left: 14, Top: 56, Right: 14, Bottom: 10);
+            Style: (FontSize: 11, TextColor: #96a9be, HorizontalAlignment: Start, VerticalAlignment: Start, Wrap: true);
+            Text: "";
+        }
+
+        Button #CardButton {
+            Anchor: (Full: 0);
+            Style: $Style.@OverlayButtonStyle;
+        }
+    }
+}
